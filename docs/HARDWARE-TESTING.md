@@ -27,9 +27,9 @@ the runner stops if it differs from the version actually executing. Set the meta
 terminal where qualification will run:
 
 ```bash
-export DREAME_BENCH_CAMPAIGN=0.3.0-rc.1-x40-pkg
-export DREAME_BENCH_BUILD=0.3.0-rc.1
-export DREAME_BENCH_CHANNEL=macos-pkg
+export DREAME_BENCH_CAMPAIGN=0.3.0-rc.54-x40-brew
+export DREAME_BENCH_BUILD=0.3.0-rc.54
+export DREAME_BENCH_CHANNEL=homebrew-rc
 export DREAME_MODEL=x40-ultra
 export DREAME_ROBOT=x40
 
@@ -246,7 +246,9 @@ robot is reachable — so an unjoined start is refused before anything is writte
 address is not the same thing: it proves a server is there, which is the genuine lockout these
 scenarios exist to prove, and its empty baseline is a real answer.
 
-Choose a **different** key for each write scenario. The USB route records its marker before it
+Leave `DREAME_SSHKEY` unset for these scenarios: the conductor then generates a separate key for
+each one under the robot's `bench-keys/` directory. An exported override is reused instead, and a
+later write then fails the new-key check. The USB route records its marker before it
 checks the result — after an OKAY flash the robot accepts the key whether or not the later AP probe
 succeeds — so marker presence alone proves only that a write was attempted. Each write scenario
 therefore requires both a changed marker and its own confirmation that the robot answers to the new
@@ -266,19 +268,10 @@ These reproduce mistakes a normal user can make without intentionally damaging f
 
 | ID | Class | Operator action | Required behavior |
 |---|---:|---|---|
-| `fel-not-entered` | H1 | Start recon without doing the PCB sequence, then cancel | no robot/recon completion marker; useful retry guidance |
+| `fel-not-entered` | H1 | Start recon without doing the PCB sequence; if it asks whether to repeat recon, answer YES; then cancel while it waits for FEL | no robot/recon completion marker; useful retry guidance |
 | `fel-wrong-timing` | H1 | Perform the button sequence incorrectly once, then correctly | same run keeps watching and succeeds after retry |
 | `usb-drop-recon` | H1 | **Stock robot only.** Unplug during the recovery *read*, never during a write | incomplete capture is rejected behind the refresh marker; any older good generation stays preserved; retry replaces it atomically |
-| `ctrl-c-recon` | H1 | Press Ctrl+C while waiting or reading | clean interruption; rerun resumes without false completion |
-
-`usb-drop-recon` is gated to a robot with no firmware-write history, and there is no way to give
-that back. Recon skips the recovery pull entirely once a robot carries `rooted`, `restored-stock`,
-`flash-attempt`, or `restore-attempt`, so on a written robot there is no transfer to unplug and
-nothing to reject — the scenario cannot be satisfied, and before it was gated it simply failed a
-healthy robot. Restoring to stock does not reopen it: `restored-stock` is write history too,
-deliberately, because a restored flash is no more a trustworthy factory source than a rooted one.
-Budget this scenario against a robot's one-time stock state, alongside `stock-recon` and
-`first-root`.
+| `ctrl-c-recon` | H1 | On a rooted robot, press Ctrl+C at the first [y/N] question instead of answering. On a stock robot that question comes after the recovery archive is published, which fails the scenario, so press Ctrl+C while recon waits for FEL instead | clean interruption; rerun resumes without false completion |
 | `terminal-loss-prompt` | H1 | Close the terminal at an ordinary question | tmux run survives, pending question is shown on rejoin |
 | `wrong-model-root` | H1 | After `stock-recon` binds the campaign correctly, invoke `root` on that same robot with a different supported model selected | safety stop says the completed recon is not bound to the selected model, before any runner call; recon state and recovery artifacts unchanged |
 | `wrong-robot-root` | H3 | Stage for robot A, attach robot B, stop before any write | live config mismatch stops before `oem dust` |
@@ -292,14 +285,8 @@ Budget this scenario against a robot's one-time stock state, alongside `stock-re
 | `wifi-wrong-network` | H2 | Stay on the home LAN instead of joining the robot AP | the AP address is unreachable or rejected as not-Dreame; no SSH write |
 | `wifi-drop-backup` | H2 | Nothing — the conductor severs the link itself | every interruption point leaves no partial generation, no premature Valetudo marker, and no staged binary on the robot |
 | `ctrl-c-push` | H2 | Nothing — the conductor raises the interrupt itself | as above, for an interrupt rather than a lost link |
-
-Do not disconnect Wi-Fi or press Ctrl+C during those two. On real hardware the whole factory backup
-lands in about 0.9 seconds, so a hand-timed interruption always arrives after it, and interfering
-now competes with the injected one and can fail an otherwise good run. The conductor drives the
-production phase unchanged and cuts it at each point in turn: the three backup pulls, the binary
-copy, and the atomic rename.
-| `ssh-wrong-key` | H2 | Select an unrelated explicit key | error names authentication/key problem without password fallback |
-| `rekey-wrong-serial` | H2 | Enter a deliberately wrong serial at the password prompt, then the correct one | the wrong serial is named as one cause and not-the-robot as the other; the same run re-asks; nothing is written until a login succeeds |
+| `ssh-wrong-key` | H2 | Run it on its own with `DREAME_SSHKEY` naming an unrelated key for that one command. A campaign runs it only when it inherits a valid unrelated `DREAME_SSHKEY` and skips it otherwise, but exporting the variable for the session breaks the rekey scenarios | error names authentication/key problem without password fallback |
+| `rekey-wrong-serial` | H2 | When the robot's serial is recorded and verified, the conductor enters an altered serial and then the correct one; otherwise enter a deliberately wrong serial, then the correct one. Either way, answer Yes to `Try another serial?` and approve the key write | the wrong serial is named as one cause and not-the-robot as the other; the same run re-asks; nothing is written until a login succeeds |
 | `already-rooted-recon` | H1 | Force recon on a rooted robot | identity refreshes, but the pre-root recovery capture is not overwritten |
 | `already-rooted-root` | H3 | Invoke root normally on a rooted workspace | it refuses/skips without provisioning or flashing; only explicit `--force` can reflash |
 | `offline-cached-binary` | H2 | Fetch while online, then join the offline robot AP and resume | digest-bound cached Valetudo remains accepted |
@@ -307,6 +294,21 @@ copy, and the atomic rename.
 | `rename-resume` | H2 | Rename a completed robot, then resume | identity, key, state, and backup association remain intact |
 | `upgrade-resume` | H2 | Start on the prior stable, stop at a prompt, resume and finish that process, then upgrade and launch a fresh RC process | the RC migration is atomic and the existing data remain intelligible |
 | `downgrade-readonly` | H0 | Open an RC-migrated workspace with the older stable | older release refuses the newer layout without modifying it |
+
+Do not disconnect Wi-Fi or press Ctrl+C during `wifi-drop-backup` and `ctrl-c-push`. On real
+hardware the whole factory backup lands in about 0.9 seconds, so a hand-timed interruption always
+arrives after it, and interfering now competes with the injected one and can fail an otherwise good
+run. The conductor drives the production phase unchanged and cuts it at each point in turn: the
+three backup pulls, the binary copy, and the atomic rename.
+
+`usb-drop-recon` is gated to a robot with no firmware-write history, and there is no way to give
+that back. Recon skips the recovery pull entirely once a robot carries `rooted`, `restored-stock`,
+`flash-attempt`, or `restore-attempt`, so on a written robot there is no transfer to unplug and
+nothing to reject — the scenario cannot be satisfied, and before it was gated it simply failed a
+healthy robot. Restoring to stock does not reopen it: `restored-stock` is write history too,
+deliberately, because a restored flash is no more a trustworthy factory source than a rooted one.
+Budget this scenario against a robot's one-time stock state, alongside `stock-recon` and
+`first-root`.
 
 The wrong-model probe runs against the campaign's OWN robot, and the harness makes the wrong
 selection itself. You cannot make it by hand: selection loads the workspace's saved `model_key` and

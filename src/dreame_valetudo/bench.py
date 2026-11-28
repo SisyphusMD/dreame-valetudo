@@ -175,8 +175,10 @@ SCENARIOS: tuple[Scenario, ...] = (
         "ctrl-c-recon", "H1", "resume safely after recon interruption", True,
         operator=(
             "Enter FEL normally and let it run.",
-            ("At the FIRST [y/N] question, press Ctrl-C instead of answering — that is safely "
-             "before the recon completion marker is written, which this scenario requires."),
+            ("On a rooted robot, press Ctrl-C at the FIRST [y/N] question instead of answering — "
+             "that is safely before the recon completion marker is written, which this scenario "
+             "requires. On a stock robot that question comes after the recovery archive is "
+             "published, so press Ctrl-C while recon waits for FEL instead."),
             "Then reconnect, re-enter FEL, and let the retry finish.",
         ),
     ),

@@ -6,6 +6,7 @@ to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+- HARDWARE-TESTING.md matches the current bench runner: homebrew-rc campaign example, generated bench keys, the exact operator steps for `fel-not-entered`, `ctrl-c-recon`, `ssh-wrong-key` and `rekey-wrong-serial`, and the failure table is one table again (#346).
 - issue-archive calls project-rules' shared workflow instead of carrying a copy of the job and script (#340).
 - FEL loading no longer runs sunxi-fel's secure-boot workaround, after which the current Dustfab payload never reached fastboot (#325).
 - The CI and AI review callers hand the owner's read-only `PROJECT_RULES_TOKEN` to the shared jobs, which will read the owner's private `.project-rules` manifest (SisyphusMD/project-rules#143).
