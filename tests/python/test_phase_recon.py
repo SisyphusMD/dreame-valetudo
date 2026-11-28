@@ -29,6 +29,7 @@ from dreame_valetudo.phases.recon import (
 from dreame_valetudo.recovery import PROVENANCE_FILE, RECOVERY_REFRESH_FILE
 from dreame_valetudo.run import Result
 from dreame_valetudo.session import hold_workspace_lock, running_run
+from dreame_valetudo.util import sha256_of
 from dreame_valetudo.workspace import (
     RECOVERY_BACKUP_ZIP,
     RECOVERY_STAGING_DIR,
@@ -457,6 +458,111 @@ def test_recon_resume_rejects_a_different_robot(make_ctx: CtxFactory) -> None:
     stage_dist(ctx)
     with pytest.raises(Die, match="SAFETY STOP"):
         recon(ctx, recovery_backup=False)
+
+
+# The same robot as CFG, as an older stage1 payload reported it: same 8-hex prefix, other tail.
+_OLD_PAYLOAD_CFG = CFG[:16] + "5e2faf9f14309818"
+
+
+def test_recon_rerecords_a_robot_recorded_under_an_older_payload(make_ctx: CtxFactory) -> None:
+    ctx = make_ctx(robot_name="downstairs", responder=config_responder())
+    robot: Robot = ctx.need_robot()
+    robot.recon_dir.mkdir(parents=True)
+    (robot.recon_dir / "config.txt").write_text(f"config: {_OLD_PAYLOAD_CFG}\n")
+    stage_dist(ctx)
+    recon(ctx, recovery_backup=False)
+    assert (robot.recon_dir / "config.txt").read_text() == f"config: {CFG}\n"
+    assert (robot.recon_dir / "config-history.txt").read_text() == f"config: {_OLD_PAYLOAD_CFG}\n"
+    assert any("Re-recorded" in msg for _kind, msg in ctx.console.lines)
+
+
+def test_recon_adopts_a_robot_recorded_under_an_older_payload(make_ctx: CtxFactory) -> None:
+    ctx = make_ctx(model="x40-ultra", responder=config_responder())
+    stage_dist(ctx)
+    prior = Robot(ctx.ws.robots_dir / "1st-floor")
+    prior.recon_dir.mkdir(parents=True)
+    (prior.recon_dir / "config.txt").write_text(f"config: {_OLD_PAYLOAD_CFG}\n")
+    recon(ctx, recovery_backup=False)
+    assert ctx.robot == prior
+    assert (prior.recon_dir / "config.txt").read_text() == f"config: {CFG}\n"
+    assert not (ctx.ws.robots_dir / f"r2416-{CFG[:12]}").exists()
+
+
+def test_recon_stops_when_two_dirs_share_the_config_prefix(make_ctx: CtxFactory) -> None:
+    ctx = make_ctx(model="x40-ultra", responder=config_responder())
+    stage_dist(ctx)
+    for name, tail in (("a", "11" * 8), ("b", "22" * 8)):
+        other = Robot(ctx.ws.robots_dir / name)
+        other.recon_dir.mkdir(parents=True)
+        (other.recon_dir / "config.txt").write_text(f"config: {CFG[:16]}{tail}\n")
+    with pytest.raises(Die, match="SAFETY STOP"):
+        recon(ctx, recovery_backup=False)
+
+
+def test_recon_refuses_to_rerecord_a_stale_duplicate(make_ctx: CtxFactory) -> None:
+    ctx = make_ctx(robot_name="stale", responder=config_responder())
+    stale: Robot = ctx.need_robot()
+    stale.recon_dir.mkdir(parents=True)
+    (stale.recon_dir / "config.txt").write_text(f"config: {_OLD_PAYLOAD_CFG}\n")
+    current = Robot(ctx.ws.robots_dir / "current")
+    current.recon_dir.mkdir(parents=True)
+    (current.recon_dir / "config.txt").write_text(f"config: {CFG}\n")
+    stage_dist(ctx)
+    with pytest.raises(Die, match="stale duplicate"):
+        recon(ctx, recovery_backup=False)
+    assert (stale.recon_dir / "config.txt").read_text() == f"config: {_OLD_PAYLOAD_CFG}\n"
+
+
+def test_recon_stops_on_a_differing_tail_under_the_same_payload(make_ctx: CtxFactory) -> None:
+    # The tail is stable under one payload, so a change it cannot explain is a different robot.
+    ctx = make_ctx(robot_name="downstairs", responder=config_responder())
+    robot: Robot = ctx.need_robot()
+    robot.recon_dir.mkdir(parents=True)
+    (robot.recon_dir / "config.txt").write_text(f"config: {_OLD_PAYLOAD_CFG}\n")
+    stage_dist(ctx)
+    (robot.recon_dir / "config-payload.txt").write_text(
+        f"{sha256_of(ctx.ws.dist / 'payload.bin')}\n")
+    with pytest.raises(Die, match="same payload"):
+        recon(ctx, recovery_backup=False)
+    assert (robot.recon_dir / "config.txt").read_text() == f"config: {_OLD_PAYLOAD_CFG}\n"
+
+
+def test_rerecording_clears_the_old_recon_and_image_markers(
+    make_ctx: CtxFactory, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    ctx = make_ctx(robot_name="downstairs", responder=config_responder())
+    robot: Robot = ctx.need_robot()
+    robot.recon_dir.mkdir(parents=True)
+    (robot.recon_dir / "config.txt").write_text(f"config: {_OLD_PAYLOAD_CFG}\n")
+    robot.state_set("recon", "model=x40-ultra backup=obtained")
+    robot.state_set("image", "model=x40-ultra from old sha256=00")
+    stage_dist(ctx)
+    seen: list[tuple[str | None, str | None]] = []
+    real_capture = recon_module.capture_identity
+
+    def capture(ctx_: Context, robot_: Robot) -> None:
+        real_capture(ctx_, robot_)
+        seen.append((robot_.state_get("recon"), robot_.state_get("image")))
+
+    monkeypatch.setattr(recon_module, "capture_identity", capture)
+    recon(ctx, recovery_backup=False, force=True)
+    assert seen and seen[0][1] is not None      # still staged until the config is replaced
+    assert robot.state_get("image") is None
+    assert "backup=obtained" in (robot.state_get("recon") or "")
+    assert (robot.recon_dir / "config-payload.txt").read_text() == (
+        f"{sha256_of(ctx.ws.dist / 'payload.bin')}\n")
+
+
+def test_explicit_selection_resolves_prefix_ambiguity(make_ctx: CtxFactory) -> None:
+    ctx = make_ctx(robot_name="a", responder=config_responder())
+    for name, tail in (("a", "11" * 8), ("b", "22" * 8)):
+        other = Robot(ctx.ws.robots_dir / name)
+        other.recon_dir.mkdir(parents=True)
+        (other.recon_dir / "config.txt").write_text(f"config: {CFG[:16]}{tail}\n")
+    stage_dist(ctx)
+    recon(ctx, recovery_backup=False)
+    assert ctx.need_robot().work.name == "a"
+    assert (ctx.ws.robots_dir / "a" / "recon" / "config.txt").read_text() == f"config: {CFG}\n"
 
 
 def _sampling_responder(*, blob: bytes) -> Callable[[tuple[str, ...]], Result]:

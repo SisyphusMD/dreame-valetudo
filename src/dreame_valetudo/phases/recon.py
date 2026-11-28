@@ -21,7 +21,7 @@ from ..migrate import decrypt_recovery_backup
 from ..models import SUPPORTED_MODELS, ModelSpec, load_model_spec
 from ..recovery import begin_recovery_refresh, finish_recovery_refresh, write_recovery_provenance
 from ..session import records_step
-from ..util import parse_config, parse_getvar
+from ..util import parse_config, parse_getvar, same_robot_config, sha256_of
 from ..workspace import (
     RECOVERY_BACKUP_ZIP,
     RECOVERY_STAGING_DIR,
@@ -120,16 +120,91 @@ def _verify_reported_model(ctx: Context, captured: dict[str, str]) -> None:
 
 
 def _robot_with_config(ws: Workspace, cfg: str) -> Robot | None:
-    """The existing robot dir already recorded for this exact hardware (its `config`), or None — so
-    a re-recon adopts the known robot instead of creating a duplicate dir for the same device."""
+    """The existing robot dir already recorded for this hardware (its `config`), or None — so a
+    re-recon adopts the known robot instead of creating a duplicate dir for the same device.
+
+    An exact match wins. Failing that, a dir whose value shares the 8-hex prefix is the same robot
+    recorded under a different stage1 payload: the tail is stable within one payload but differs
+    between payloads (#345), while the prefix is what the flash token and image binding use. More
+    than one such dir is ambiguous and stops rather than guessing.
+    """
     if not ws.robots_dir.is_dir():
         return None
+    legacy: list[Robot] = []
     for d in sorted(ws.robots_dir.iterdir()):
         if d.is_dir() and not d.name.startswith("."):
             f = d / "recon" / "config.txt"
-            if f.is_file() and parse_config(f.read_text()) == cfg:
+            stored = parse_config(f.read_text()) if f.is_file() else None
+            if stored == cfg:
                 return Robot(d)
+            if stored and same_robot_config(stored, cfg):
+                legacy.append(Robot(d))
+    if len(legacy) > 1:
+        names = ", ".join(f"'{r.display_name()}'" for r in legacy)
+        safety_stop(f"SAFETY STOP: more than one robot dir ({names}) shares this robot's config "
+            "prefix. Select the right one with DREAME_ROBOT=<name>, or remove the stale dir.")
+    return legacy[0] if legacy else None
+
+
+def _robot_with_exact_config(ws: Workspace, cfg: str) -> Robot | None:
+    if not ws.robots_dir.is_dir():
+        return None
+    for d in sorted(ws.robots_dir.iterdir()):
+        if d.is_dir() and not d.name.startswith(".") and _stored_config(Robot(d)) == cfg:
+            return Robot(d)
     return None
+
+
+# Which stage1 payload produced the recorded config: the tail is stable under one payload, so a
+# differing tail is only a payload change when this record says the payload changed too.
+_CONFIG_PAYLOAD_FILE = "config-payload.txt"
+
+
+def _stored_config_payload(robot: Robot) -> str | None:
+    f = robot.recon_dir / _CONFIG_PAYLOAD_FILE
+    value = f.read_text().strip() if f.is_file() else ""
+    return value or None
+
+
+def _stored_config(robot: Robot) -> str | None:
+    config_file = robot.recon_dir / "config.txt"
+    return parse_config(config_file.read_text()) if config_file.is_file() else None
+
+
+def _record_config(ctx: Context, robot: Robot, cfg: str, payload_sha256: str) -> None:
+    """Write the robot's config and the payload that reported it, keeping any value it replaces.
+
+    A replaced value (same 8-hex prefix, checked by the caller) means this robot was recorded under
+    another stage1 payload (#345). The old value goes to config-history.txt, since backups and
+    provenance recorded before the change carry it. The completed-recon and staged-image markers
+    are cleared first: both were made for the old value, and Dustfab must build from the new one.
+    """
+    config_file = robot.recon_dir / "config.txt"
+    prior = _stored_config(robot)
+    replaced = prior is not None and prior != cfg
+    if replaced:
+        robot.state_clear("recon")
+        robot.state_clear("image")
+        with (robot.recon_dir / "config-history.txt").open("a") as history:
+            history.write(f"config: {prior}\n")
+    config_file.write_text(f"config: {cfg}\n")
+    (robot.recon_dir / _CONFIG_PAYLOAD_FILE).write_text(f"{payload_sha256}\n")
+    protect_private_dir(robot.recon_dir)
+    if replaced:
+        ctx.console.info("Re-recorded this robot's config value for the current payload; the "
+                         "earlier value is kept in recon/config-history.txt. Its staged image, if "
+                         "any, will be rebuilt.")
+
+
+def _check_payload_changed(robot: Robot, cfg: str, payload_sha256: str) -> None:
+    """Refuse a differing tail that a payload change cannot explain."""
+    prior = _stored_config(robot)
+    if prior is None or prior == cfg:
+        return
+    if _stored_config_payload(robot) == payload_sha256:
+        safety_stop(f"SAFETY STOP: '{robot.display_name()}' recorded config {prior} under this same "
+            f"payload, but the connected device reports {cfg} — different robot. Resume the right "
+            "one, or start fresh.")
 
 
 def _saved_backup_state(robot: Robot) -> str:
@@ -254,8 +329,8 @@ def recon(ctx: Context, *, force: bool = False, recovery_backup: bool = True,
     # Identity in hand — resolve the robot dir. `config` is the durable hardware ID: if this exact
     # device already has a dir, ADOPT it rather than making a duplicate; a fresh run is otherwise
     # named by the device; a resumed dir is cross-checked so a wrong robot can't be silently adopted.
-    existing = _robot_with_config(ctx.ws, cfg)
     if ctx.robot is None:
+        existing = _robot_with_config(ctx.ws, cfg)
         if existing is not None:
             ctx.robot = existing
             ctx.pending_name = None       # it named the directory abandoned by the adoption
@@ -265,12 +340,20 @@ def recon(ctx: Context, *, force: bool = False, recovery_backup: bool = True,
             ctx.robot = Robot(ctx.ws.robots_dir / f"{ctx.model_spec.model_code}-{cfg[:12]}")
             ctx.console.say(f"Robot identified — '{ctx.robot.display_name()}'.")
     else:
-        prior_file = ctx.robot.recon_dir / "config.txt"
-        prior = parse_config(prior_file.read_text()) if prior_file.is_file() else None
-        if prior and prior != cfg:
+        prior = _stored_config(ctx.robot)
+        if prior and not same_robot_config(prior, cfg):
             safety_stop(f"SAFETY STOP: this robot dir is {prior} but the connected device is {cfg} — "
                 "different robot. Resume the right one, or start fresh.")
-        if prior is None and existing is not None and existing.work != ctx.robot.work:
+        if prior and prior != cfg:
+            # Same robot recorded under another payload, unless a different dir already holds
+            # this exact value: then two dirs claim one robot and re-recording would hide that.
+            exact = _robot_with_exact_config(ctx.ws, cfg)
+            if exact is not None and exact.work != ctx.robot.work:
+                safety_stop(f"SAFETY STOP: '{exact.display_name()}' already records this robot's "
+                    f"config, so '{ctx.robot.display_name()}' is a stale duplicate. Resume "
+                    f"'{exact.display_name()}' instead.")
+        existing = _robot_with_config(ctx.ws, cfg) if prior is None else ctx.robot
+        if existing is not None and existing.work != ctx.robot.work:
             ctx.console.warn(f"This robot is already set up as '{existing.display_name()}' — using "
                              f"that instead of a duplicate '{ctx.robot.display_name()}'.")
             ctx.robot = existing
@@ -288,16 +371,19 @@ def recon(ctx: Context, *, force: bool = False, recovery_backup: bool = True,
     # later place that identifies this run. This is also after every adoption branch above.
     ctx.bind_robot()
 
+    payload_sha256 = sha256_of(ctx.ws.dist / "payload.bin")
+    _check_payload_changed(robot, cfg, payload_sha256)
+
     # Also capture the extra fastboot identity vars for the robot's records. The robot is already
     # in fastboot here.
     capture_identity(ctx, robot)
     # The reported-model gate above must pass before the config and model become durable inputs to
     # image/root. A rejected recon intentionally leaves only an empty, untrusted robot directory.
-    (robot.recon_dir / "config.txt").write_text(f"config: {cfg}\n")
-    protect_private_dir(robot.recon_dir)
+    # Read before _record_config, which clears the old marker when it replaces the config.
+    backup_state = _saved_backup_state(robot)
+    _record_config(ctx, robot, cfg, payload_sha256)
     robot.state_set("model_key", ctx.model_spec.key)
 
-    backup_state = _saved_backup_state(robot)
     adopt_existing_root = False
     existing_root_answered = False
     stock_was_attested = False

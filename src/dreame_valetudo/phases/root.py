@@ -288,11 +288,10 @@ def root(ctx: Context, *, force: bool = False) -> None:
     if not ctx.fastboot.getvar_succeeded(res) or not live_cfg:
         ctx.fastboot.report_failure(res)
         die("Couldn't read the connected robot's config value — aborting before any write.")
-    # Full 32-hex equality, deliberately. Narrowing this to the leading 8 characters was considered
-    # and rejected: the claim that the suffix bytes vary between FEL sessions has no supporting
-    # evidence, and it would cut the wrong-robot gate on the destructive path from 128 bits to 32.
-    # Restore the narrower form only if a bench run actually shows the suffix changing across
-    # sessions on one robot.
+    # Full 32-hex equality, deliberately. Bench runs show the tail stable across sessions under one
+    # stage1 payload; it changes only when the payload does (#345), and recon then re-records it.
+    # Root loads the same payload recon did, so narrowing to the 8-hex prefix would only cut this
+    # destructive wrong-robot gate from 128 bits to 32.
     if live_cfg != expect_cfg:
         safety_stop(f"SAFETY STOP: connected robot config={live_cfg} but this image was built for "
             f"{expect_cfg}. Wrong robot or wrong image — refusing to flash. (Different robot? Use "

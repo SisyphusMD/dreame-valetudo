@@ -43,7 +43,8 @@ redundancy mirror.
   extend it. If it expires, redo the button sequence.
 - **`no fastboot` = USB re-enumeration miss** (non-destructive) → re-run; don't let another process
   touch USB during a window.
-- **Never pin the full config.** Its back half drifts per session; only the first 4 bytes are stable.
+- **The full config is per payload.** Its back half is stable across sessions under one stage1
+  payload but differs between payloads; only the first 4 bytes are the same under every payload.
 
 ## Dead ends — do not re-tread (each hardware- or disasm-disproven)
 

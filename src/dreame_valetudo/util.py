@@ -109,10 +109,9 @@ def sha256_of(path: str | Path) -> str:
 def same_robot_config(a: str, b: str) -> bool:
     """Whether two factory 'config' identities name the same robot.
 
-    Compared on the stable 8-hex prefix only. The tail is NOT known to vary between sessions —
-    root's destructive gate deliberately requires full 32-hex equality and says so, because that
-    claim has no supporting evidence and narrowing it would cut a wrong-robot check from 128 bits
-    to 32. This looser form is for non-destructive association, where a false negative costs a
-    re-prompt rather than a robot.
+    Compared on the 8-hex prefix only. The tail is stable across sessions under one stage1
+    payload but differs between payloads (#345), so values recorded before a payload change
+    match only on the prefix. Root's destructive gate still requires full 32-hex equality against
+    recon's re-recorded value; this looser form is for association across records.
     """
     return a[:8].lower() == b[:8].lower()
