@@ -6213,10 +6213,10 @@
   "closed_at": null,
   "comments": [
    {
-    "body": "<!-- ai-review -->\n**AI review** of `f06b841d84`: This is a scoped Renovate patch bump of the manylinux_2_28 image pin, updating both the tag and digest. The change is covered by the existing release/build checks and does not introduce code or test changes.\n\nNo findings.\n\nDisagree? Reply on this PR with your reasoning; the reviewer re-reads every reply.\n<!-- ai-review-state W10= -->",
+    "body": "<!-- ai-review -->\n**AI review** of `9c2f852fb1`: The PR updates the manylinux Docker image pin and digest. It correctly references the standing issue without closing it, and the 'No tests' justification is valid for a dependency bump.\n\nNo findings.\n\nDisagree? Reply on this PR with your reasoning; the reviewer re-reads every reply.\n<!-- ai-review-state W10= -->",
     "created_at": "2026-11-20T23:03:46-08:00",
     "id": 41139,
-    "updated_at": "2026-11-27T16:10:29-08:00",
+    "updated_at": "2026-11-28T21:06:14-08:00",
     "user": "forgejo-actions"
    }
   ],
@@ -6492,6 +6492,13 @@
     "id": 50259,
     "updated_at": "2026-11-27T09:00:12-08:00",
     "user": "cody"
+   },
+   {
+    "body": "Proven on hardware with v0.3.0-rc.53 on an X40 Ultra (r2416, the same Dustfab FSBL and payload as the L40 Ultra). FEL came up (soc 0x1855). `fel-boot` loaded the FSBL and payload in 12 s, the robot re-enumerated as fastboot 13 s later, and `getvar config` answered. The handoff this issue reports is fixed.\n\nThe same run then hit a separate problem, which gets its own issue: the `config` value the Dustfab payload reports differs from the one the old dustbuilder payload reported for the same robot in July, in the last 16 hex characters only. The tool's identity check therefore refuses the robot.",
+    "created_at": "2026-11-28T11:20:04-08:00",
+    "id": 53443,
+    "updated_at": "2026-11-28T11:20:04-08:00",
+    "user": "cody"
    }
   ],
   "created_at": "2026-11-23T12:35:40-08:00",
@@ -6509,7 +6516,15 @@
   "assignees": [],
   "body": "## What\nWould be nice to have an import command for people who used the old setup before.\n\n## Why\nThis program assumes that `recon` was done already with this program, which stores the backups and configs into a very specific directory layout.\n\n## Done when\n- [ ] new import command which takes the `config` value and the zipfile with the `dustx___.bin` files as arguments\n\n## Depends on\n---\n\n## Manual workaround\nHere is my manual workaround:\n```shell\n% mkdir -p ~/dreame-valetudo/work/robots/r2492-aebd2a2f6a86/recon/\n% cp path/to/oldbackup/dreame_rxxxx_samples.zip ~/dreame-valetudo/work/robots/r2492-aebd2a2f6a86/recon/dreame_recovery_backup.zip\n% echo 'config: aebd2a2f6a86<REDACTED>' > ~/dreame-valetudo/work/robots/r2492-aebd2a2f6a86/recon/config.txt\n```\nEssentially just the zip with the `dustx___.bin` files and the `config` value at that time need to be put into the correct place. After that, running `restore` automatically unpacks the zip, decrypts the `dustx___.bin`s and places all the other necessary files.\n",
   "closed_at": null,
-  "comments": [],
+  "comments": [
+   {
+    "body": "Status: not started. It's lower priority than the bench campaign for 0.3.0 (#346).",
+    "created_at": "2026-11-28T11:24:31-08:00",
+    "id": 53457,
+    "updated_at": "2026-11-28T11:24:31-08:00",
+    "user": "cody"
+   }
+  ],
   "created_at": "2026-11-23T12:56:02-08:00",
   "kind": "issue",
   "labels": [
@@ -6843,7 +6858,15 @@
   "assignees": [],
   "body": "The Secrets table in `packaging/README.md` says it is derived from the workflows, but two secrets the workflows use are missing from it: `PROJECT_RULES_TOKEN` (added by PR #337) and `ISSUE_READ_TOKEN`. The `CLUSTER_FORGEJO_TAP_WRITE_PAT` rows also disagree on where that token lives.\n\nFix: add both rows, say whether each is held at the org level or the repo level, and merge the two tap-token rows into one. Then check whiskerless's table for the same gap.\n\nFound by the commit review during the #325 merge.",
   "closed_at": null,
-  "comments": [],
+  "comments": [
+   {
+    "body": "Status: filed, not started. It's a docs-only fix and doesn't block the bench work (#346).",
+    "created_at": "2026-11-28T11:24:30-08:00",
+    "id": 53455,
+    "updated_at": "2026-11-28T11:24:30-08:00",
+    "user": "cody"
+   }
+  ],
   "created_at": "2026-11-27T07:06:00-08:00",
   "kind": "issue",
   "labels": [
@@ -6958,6 +6981,378 @@
   "reviews": [],
   "state": "closed",
   "title": "test: check the README stable-outage warning only on stable cuts",
+  "user": "cody"
+ },
+ {
+  "assignees": [],
+  "body": "SisyphusMD/project-rules#159 made every shared script with a shebang executable. This repo's vendored copies (packaging/bottle-block.py, packaging/verify-release-pr.py, tests/release/rc-install-matrix.sh, tests/release/release-scripts.sh) are still 644, so they differ from the standard in mode. Match it. Same change in the sibling repo. Part of SisyphusMD/project-rules#157.",
+  "closed_at": "2026-11-28T14:34:47-08:00",
+  "comments": [],
+  "created_at": "2026-11-28T11:02:37-08:00",
+  "kind": "issue",
+  "labels": [
+   "status:in-progress",
+   "type:chore"
+  ],
+  "milestone": null,
+  "number": 344,
+  "state": "closed",
+  "title": "Vendored release scripts lost their executable bit",
+  "user": "cody"
+ },
+ {
+  "assignees": [],
+  "body": "On rc.53, a recon run on the already-rooted X40 Ultra \"Downstairs Vacuum\" stopped with \"SAFETY STOP: this robot dir is d97c4de6f64818765e2faf9f14309818 but the connected device is d97c4de6f6481876621d11c8171dddb0 — different robot.\"\n\nIt is the same robot: the only X40 on the bench. The stored value came from the July 14 recon, which used the old dustbuilder stage1 payload. Today's value comes from the current Dustfab payload. The first 16 hex characters match, and the last 16 differ.\n\nSo the `getvar config` value appears to depend on the payload, not only on the robot. Three things follow from that:\n- Every robot whose workspace was recorded under the old payload now fails the identity check, so recon, rekey, restore and the pre-flash cross-check all refuse it.\n- Manifests and backup directory names keyed on the old value no longer match the robot.\n- Dustfab builds against the value its own payload reports, so for a new robot the cross-check is consistent.\n\nTo find out first: what the two halves of `config` are (the first may be the chip ID and the second something the payload derives), whether the new value is stable across boots, and which half Dustfab's image actually binds to. Then decide how the identity check should treat a robot recorded under the old payload: accept a matching prefix with an explicit migration, or re-record it with confirmation.\n\nRun log on the MacBook Air: ~/dreame-valetudo/work/logs/run-20261128-111705-804196.log. The FEL to fastboot handoff itself worked (#325).",
+  "closed_at": "2026-11-28T13:33:00-08:00",
+  "comments": [
+   {
+    "body": "Status: filed today from the rc.53 bench run. Not started. Next: find out what the two halves of the config value are and how stable the new value is, then fix the identity check. This blocks the bench campaign (#346).",
+    "created_at": "2026-11-28T11:24:30-08:00",
+    "id": 53453,
+    "updated_at": "2026-11-28T11:24:30-08:00",
+    "user": "cody"
+   },
+   {
+    "body": "Findings, 2026-11-28:\n\n- The back half does not drift between sessions. Under the old dustbuilder payload the D10S Plus read the same full 32-hex value on Jul 31 (recovery provenance) and in at least three FEL sessions on Aug 19 (recon's full-equality check passed each time and config.txt kept the same value). So the change on the X40 comes from the payload, not the session.\n- That makes docs/research 02 and 13 (\"back half drifts per session, never pin the full config\") wrong, and root.py's comment right to keep full equality on the flash gate. The research lines get corrected in the fix PR.\n- What the robot actually binds to: the flash token and the staged image's check.txt use only the first 4 bytes (8 hex), and those still match. Dustfab is given the full value pasted from recon, so the X40 needs its config re-recorded before any new build.\n- Already on the 8-hex prefix (same_robot_config): rekey, restore, recovery provenance. On full equality: recon's prior-record check and its duplicate-dir lookup, and root's flash gate.\n\nProposed fix: recon treats a stored value with the same 8-hex prefix and a different tail as a robot recorded under the old payload. It keeps the old value on file, re-records the new one, and says so. Root's gate stays full 32-hex, against the re-recorded value. Open question for Cody: migrate automatically with a notice, or require a typed confirmation first.\n",
+    "created_at": "2026-11-28T11:28:38-08:00",
+    "id": 53460,
+    "updated_at": "2026-11-28T11:28:38-08:00",
+    "user": "cody"
+   },
+   {
+    "body": "Decision (Cody, 2026-11-28): re-record automatically with a notice, \"yes if thats safe and robust\". Fix in PR #347: prefix match plus recorded payload digest as evidence, old value kept in recon/config-history.txt, recon and image markers cleared on re-record, root gate unchanged at full 32-hex. Next: merge once CI is green, then cut an rc.",
+    "created_at": "2026-11-28T11:43:25-08:00",
+    "id": 53550,
+    "updated_at": "2026-11-28T11:43:25-08:00",
+    "user": "cody"
+   },
+   {
+    "body": "Status: fixed by PR #347, merged to main (78611f1) 2026-11-28 13:3x PT; rc.54 dispatched from it. Hardware proof comes from the X40 recon in the #346 campaign.",
+    "created_at": "2026-11-28T13:33:31-08:00",
+    "id": 54055,
+    "updated_at": "2026-11-28T13:33:31-08:00",
+    "user": "cody"
+   }
+  ],
+  "created_at": "2026-11-28T11:20:17-08:00",
+  "kind": "issue",
+  "labels": [
+   "status:ready",
+   "type:bug"
+  ],
+  "milestone": null,
+  "number": 345,
+  "state": "closed",
+  "title": "recon: the Dustfab payload reports a different config value than dustbuilder did for the same robot",
+  "user": "cody"
+ },
+ {
+  "assignees": [],
+  "body": "Cody, 2026-11-28: \"we need to finish all bench work today. And I have three robots we can do it on. And all the full testing we do before a release. So please audit our testing plans and lmk when you need help. I remember we had built a whole bench routine that I never got back to a few months ago\"\n\nPlan:\n1. Audit the testing plans against the current code: `docs/HARDWARE-TESTING.md`, the `dreame-valetudo bench` runner (`bench list`, `bench plan`, `bench campaign`), the untracked `.claude/BENCH-RC15-FINDINGS.md`, and the rc.16-era bench handoff memory. Find what is stale since the Dustfab port (rc.50) and the FEL change (rc.53).\n2. Fix the config-value identity problem (#345) first, because it blocks recon, rekey, restore and the root cross-check on every robot recorded before Dustfab.\n3. Cut a fresh rc, then run a full bench campaign on each of the three robots from the MacBook Air: Downstairs Vacuum (X40 Ultra r2416), the D10S Plus bench robot (r2240), and the third robot (to be confirmed with Cody).\n4. Cut the stable 0.3.0 once the campaigns pass.\n\nBench facts: the MacBook Air is reachable from the workbench over a reverse SSH tunnel (`ssh -p 22022 cody@localhost`). Runs go in a tmux session there (`/opt/homebrew/bin/tmux`, session `dvbench`), and the physical steps go to Cody. On the X40 Ultra the breakout PCB plugs in directly, printed side toward the lidar tower.\n\nDepends on #345.",
+  "closed_at": null,
+  "comments": [
+   {
+    "body": "Third robot (Cody, 2026-11-28: \"whichever model is the upstairs vacuum on ha\"): Upstairs Vacuum, a Dreame D10S Plus running Valetudo 2025.08.0 (HA device in upstairs_hallway). It has no workspace on the MacBook Air yet, so its campaign starts from adoption of an already-rooted robot. As a second D10S Plus it also makes the wrong-robot and multi-robot-selection scenarios runnable against the D10S bench robot.",
+    "created_at": "2026-11-28T12:00:20-08:00",
+    "id": 53618,
+    "updated_at": "2026-11-28T12:00:20-08:00",
+    "user": "cody"
+   },
+   {
+    "body": "Robot fleet, checked 2026-11-28 against Home Assistant and the Air workspaces (Cody: four robots; the bench one has a broken wheel and takes the riskier tests):\n\n- Downstairs Vacuum: X40 Ultra (r2416), workspace Downstairs-Vacuum, rooted.\n- Bench robot: D10S Plus (r2240), workspace D10S-Plus-Bench, rooted; HA shows it as Downstairs Old Vacuum (Valetudo 2026.05.0). Broken wheel, so it takes the destructive and risky scenarios.\n- Upstairs Vacuum: a second D10S Plus (Valetudo 2025.08.0), no workspace yet. Third campaign robot.\n- Primary Bedroom Vacuum: Z10 Pro (p2028). A UART model: 0.3.0 only prints the manual procedure, and its automation and hardware qualification are the 0.4 plan (docs/UART-0.4.md), so it is outside this campaign.",
+    "created_at": "2026-11-28T12:14:21-08:00",
+    "id": 53708,
+    "updated_at": "2026-11-28T12:14:21-08:00",
+    "user": "cody"
+   },
+   {
+    "body": "`bench plan` on rc.53, 2026-11-28 (read-only; probe campaign dirs removed afterwards):\n\n- X40 Ultra (Downstairs-Vacuum): stock-restore, decline-restore and terminal-loss-restore are READY (its pre-root capture qualifies), so the full stock-restore then reroot-after-restore cycle is possible on it.\n- D10S Plus bench robot: the whole restore family is WAIT, because its recovery capture was never attested as untouched factory firmware and it has no prebuilt kit.\n- Both: the FEL scenarios, wrong-model-root, rooted-resume, diagnose, valetudo-update, post-root-install, implementation-fix and the Wi-Fi interruption scenarios are READY. stock-recon, first-root, decline-flash, terminal-loss-root and usb-drop-recon are WAIT on both (already rooted).\n\nRelease acceptance item 3 asks a flash-changing rc (the FEL change, #325, is one) to complete the stock-to-Valetudo sequence on the X40. Only the X40 can do that. Open question for Cody.",
+    "created_at": "2026-11-28T12:20:32-08:00",
+    "id": 53740,
+    "updated_at": "2026-11-28T12:20:32-08:00",
+    "user": "cody"
+   },
+   {
+    "body": "Decision (Cody, 2026-11-28, \"Yes\"): run stock-restore then reroot-after-restore on the X40 Ultra (Downstairs Vacuum) in the rc campaign, to satisfy release acceptance item 3.",
+    "created_at": "2026-11-28T12:25:08-08:00",
+    "id": 53758,
+    "updated_at": "2026-11-28T12:25:08-08:00",
+    "user": "cody"
+   },
+   {
+    "body": "Status 2026-11-28 ~16:10 PT (session rotating):\n\n- #345 fixed by PR #347 (merged, 78611f1). rc.54 cut from it (tag v0.3.0-rc.54 at 70a3da4), tap PRs SisyphusMD/homebrew-tap #42 (formula) and #43 (bottles) merged and verified. The MacBook Air runs dreame-valetudo 0.3.0-rc.54 from the brew rc formula.\n- X40 campaign `0.3.0-rc.54-x40-brew` is running in tmux `dvbench` on the Air (env: DREAME_BENCH_BUILD=0.3.0-rc.54, DREAME_BENCH_CHANNEL=homebrew-rc, DREAME_MODEL=x40-ultra, DREAME_ROBOT=Downstairs-Vacuum, DREAME_SSHKEY unset). host-smoke passed; paused at 4/43 already-rooted-root waiting for Cody's Enter and typed arming phrase.\n- The X40 has no recovery provenance (its July 14 capture predates it), so already-rooted-recon and rekey-over-usb are WAIT until stock-restore seals it: restore asks Cody to type the robot name and attest the capture was untouched stock. Cody approved the stock-restore then reroot-after-restore cycle on the X40.\n- Hardware proof for #345: the first completed recon on the X40 (e.g. fel-wrong-timing) should print the re-recorded-config notice and write recon/config-history.txt.\n- Open PR #349 (bench doc refresh) is now mergeable=false, most likely a CHANGELOG conflict with #347's entry; update the branch, rerun CI, merge. Then delete branches fix/345-payload-config-migration and docs/346-bench-plan-refresh after verifying both merges.\n- Next: X40 campaign, then the D10S bench robot (risky scenarios; restore family WAIT), then the Upstairs D10S Plus (no workspace yet, starts at adoption). Z10 Pro is out of scope (UART, 0.4). Then stable 0.3.0.\n- Capacity note: workerbig is cordoned, so the big runner pool is down and CI queues for 20-50 minutes.\n",
+    "created_at": "2026-11-28T16:18:08-08:00",
+    "id": 54786,
+    "updated_at": "2026-11-28T16:18:08-08:00",
+    "user": "cody"
+   },
+   {
+    "body": "Status 2026-11-28 ~18:00 PT (bench pod restarting; picking up right after):\n\n- X40 campaign `0.3.0-rc.54-x40-brew` moved to the Mac Studio at Cody's request (rule change: cody/agents#424). Workspace copied from the Air (X40 only) to Studio `~/dreame-valetudo`, Studio brew `dreame-valetudo-rc` upgraded rc.53 -> rc.54, bench key `~/.ssh/dreame-bench-e*` copied. Running in Studio tmux `dvbench`; Studio is on the X40's AP over Wi-Fi (en1 192.168.5.100) and on the LAN over Ethernet. The Air's copy of the campaign is still paused at offline-cached-binary and is now stale; the Studio copy is the live one.\n- The X40 had been powered off since ~11:09 PT, which is why its AP never came up. Powered on, the two outer buttons do start its AP.\n- Results so far (Studio report): passed host-smoke, already-rooted-root, rekey-dry-run, rekey-over-ssh. Failed: post-root-install, implementation-fix, rooted-resume, valetudo-update (SSH auth with `dreame-bench-e` refused: the X40, a legacy-unknown root from July, only authorized `cody@mba`), and diagnose, wifi-drop-backup, ctrl-c-push as follow-on failures. rekey-wrong-serial: the tool refused the altered serial correctly, then answering `n` at \"Try another serial?\" was recorded as \"cancelled unexpectedly\" (check whether that prompt should be answered automatically or the answer counted as the expected end).\n- rekey-over-ssh replaced the X40's only key `cody@mba` with the bench key; the Air's key must be re-added at the end.\n- Paused at 14/43 fel-not-entered, which needs the X40 opened with the breakout PCB and USB to the Studio.\n- Next: rerun the SSH-failed scenarios now that the bench key is authorized; then the FEL family when Cody has the X40 open; PR #349 needs its body to name its issue (Issue link gate) and the Tests-with-code/shared-gate failures read.\n- Studio temporary items to remove at the end: `~/dreame-valetudo`, `~/.ssh/dreame-bench-e*`, `~/dv-keytest`, tmux `dvbench`, Wi-Fi back to CasaBryant; decide whether the rc.54 brew upgrade stays.\n",
+    "created_at": "2026-11-28T17:57:26-08:00",
+    "id": 55260,
+    "updated_at": "2026-11-28T17:57:26-08:00",
+    "user": "cody"
+   },
+   {
+    "body": "Status 2026-11-28 (evening), X40 on the Mac Studio, rc.54 from the Homebrew rc tap:\n\n- Campaign scenarios run and recorded under `0.3.0-rc.54-x40-brew`. Honest fails, to re-run: `terminal-loss-restore` (the write finished before the terminal could be closed) and `offline-cached-binary` (the Studio stayed online over Ethernet; needs a truly offline laptop).\n- Stock restore and factory reset worked. Dustfab then rejected the X40's config value; the check job is in human review: #356.\n- To get the X40 back, it was re-rooted off-book with the original July DustBuilder image (own per-robot loader). The recorded config had to be switched by hand to the stock value first: #352. Valetudo 2026.10.0 installed; MQTT identity, NTP, login and settings matched to the other robots; consumables restored. The map and lifetime totals were lost: #354.\n- Other findings: #353 (ssh-wrong-key false pass), #355 (AP doc step, rekey prompt wording, install key).\n- All three robots now use the house NTP server (192.168.10.5; they had the DNS server .10.3), and the two D10S Pluses are being stepped up to Valetudo 2026.10.0.\n\nNext, when Cody resumes: PR #349 (bench doc refresh) needs its CI fixed and merging, then the branches `fix/345-payload-config-migration` and `docs/346-bench-plan-refresh` deleted; the two re-runs above; the D10S bench robot and Upstairs D10S campaigns; then stable 0.3.0.\n\nParked at Cody's request. The Studio keeps the workspace (`~/dreame-valetudo`, including tonight's backups) so the campaign can resume there.",
+    "created_at": "2026-11-28T21:49:40-08:00",
+    "id": 56493,
+    "updated_at": "2026-11-28T21:49:40-08:00",
+    "user": "cody"
+   }
+  ],
+  "created_at": "2026-11-28T11:24:18-08:00",
+  "kind": "issue",
+  "labels": [
+   "status:blocked",
+   "type:chore"
+  ],
+  "milestone": null,
+  "number": 346,
+  "state": "open",
+  "title": "bench: audit the test plans and run the full pre-release campaign on all three robots",
+  "user": "cody"
+ },
+ {
+  "assignees": [],
+  "base": "main",
+  "body": "Closes #345\n\nUnder the old dustbuilder payload the config value was stable across sessions (the D10S read the same full value on Jul 31 and in three Aug 19 sessions). Dustfab's payload reports the same first bytes and a different tail, so recon refused every robot recorded before the payload change.\n\n- Recon accepts a stored value with the same 8-hex prefix as the same robot recorded under another payload, re-records it, and keeps the old value in `recon/config-history.txt`.\n- The sha256 of the payload that reported each value is recorded in `recon/config-payload.txt`; a differing tail under the same recorded payload still stops as a different robot.\n- Re-recording clears the completed-recon and staged-image markers, so an interrupted refresh cannot authorize a flash and the image is rebuilt from the new value. The recovery backup state is carried over.\n- Adoption of an unselected robot uses the prefix (more than one match stops); an explicitly selected robot resolves that ambiguity, and a different dir that already holds the exact value stops as a stale duplicate.\n- Root's flash gate keeps full 32-hex equality. The research notes that said the tail drifts per session are corrected.\n\nChecks: ruff, mypy, full pytest (2512 passed). Codex review findings addressed (payload evidence, marker invalidation, explicit selection, stale image).\n",
+  "closed_at": "2026-11-28T13:33:00-08:00",
+  "comments": [
+   {
+    "body": "<!-- ai-review -->\n**AI review** of `c8741852ea`: Well-implemented fix for the payload-dependent config tail: prefix-based adoption with payload-sha evidence, marker invalidation on re-record, stale-duplicate detection, and full 32-hex equality preserved on the destructive root gate. Tests cover all new branches (adoption, re-record, ambiguity stop, same-payload stop, stale duplicate, marker clearing, explicit selection). No blocking issues found.\n\nNo findings.\n\nDisagree? Reply on this PR with your reasoning; the reviewer re-reads every reply.\n<!-- ai-review-state W10= -->",
+    "created_at": "2026-11-28T12:34:40-08:00",
+    "id": 53804,
+    "updated_at": "2026-11-28T12:34:40-08:00",
+    "user": "forgejo-actions"
+   }
+  ],
+  "created_at": "2026-11-28T11:43:02-08:00",
+  "head": "fix/345-payload-config-migration",
+  "kind": "pull",
+  "labels": [],
+  "merge_commit_sha": "78611f1a7fa0666bd666e88edf2063f29f2696f6",
+  "merged": true,
+  "milestone": null,
+  "number": 347,
+  "reviews": [],
+  "state": "closed",
+  "title": "fix(recon): re-record a robot whose config came from the old dustbuilder payload",
+  "user": "cody"
+ },
+ {
+  "assignees": [],
+  "base": "main",
+  "body": "Closes #344\n\nMode-only: the four vendored release scripts with a shebang become executable, matching SisyphusMD/project-rules#159. Content is unchanged, so STANDARD.lock and the sync check are unaffected. The same change goes to the sibling repo.\n",
+  "closed_at": "2026-11-28T14:34:47-08:00",
+  "comments": [
+   {
+    "body": "<!-- ai-review -->\n**AI review** of `58936a490d`: Mode-only change restoring the executable bit on four vendored scripts to match the upstream standard (project-rules#159). The diff is minimal, correctly scoped, and the CHANGELOG entry is appropriate.\n\nNo findings.\n\nDisagree? Reply on this PR with your reasoning; the reviewer re-reads every reply.\n<!-- ai-review-state W10= -->",
+    "created_at": "2026-11-28T12:41:04-08:00",
+    "id": 53823,
+    "updated_at": "2026-11-28T14:07:34-08:00",
+    "user": "forgejo-actions"
+   }
+  ],
+  "created_at": "2026-11-28T11:51:45-08:00",
+  "head": "refs/pull/348/head",
+  "kind": "pull",
+  "labels": [],
+  "merge_commit_sha": "58936a490d15ad02dabf4657c6276f846dce8b22",
+  "merged": true,
+  "milestone": null,
+  "number": 348,
+  "reviews": [],
+  "state": "closed",
+  "title": "chore(standard): restore the executable bit on the vendored release scripts",
+  "user": "cody"
+ },
+ {
+  "assignees": [],
+  "base": "main",
+  "body": "Part of #346 (the bench campaign audit).\n\nCorrects the stale items the audit found in docs/HARDWARE-TESTING.md against bench.py:\n\n- campaign example uses the homebrew-rc channel and the current rc\n- rekey scenarios: leave DREAME_SSHKEY unset so the conductor generates a key per scenario\n- operator steps for fel-not-entered (answer YES to repeat recon), ctrl-c-recon, ssh-wrong-key (standalone DREAME_SSHKEY run) and rekey-wrong-serial (answer Yes to Try another serial?, approve the write)\n- the failure table is one table again (two prose paragraphs moved below it)\n\nctrl-c-recon: on a stock robot the first [y/N] question comes after the recovery archive is published, so the old advice failed the scenario; the runner's operator text in bench.py says the same now.\n\nChecks: test_bench.py (437 passed), ruff. Codex review findings addressed.\n",
+  "closed_at": null,
+  "comments": [
+   {
+    "body": "<!-- ai-review -->\n**AI review** of `1b6a752eaf`: Documentation corrections to HARDWARE-TESTING.md aligning operator instructions with the current bench runner, plus a matching operator-text string update in bench.py and a CHANGELOG entry. The diff is small, focused on one concern, and the code change is a string literal only — no new behaviour requiring tests.\n\nNo findings.\n\nDisagree? Reply on this PR with your reasoning; the reviewer re-reads every reply.\n<!-- ai-review-state W10= -->",
+    "created_at": "2026-11-28T13:07:37-08:00",
+    "id": 53908,
+    "updated_at": "2026-11-28T16:36:40-08:00",
+    "user": "forgejo-actions"
+   },
+   {
+    "body": "Status 2026-11-28 ~16:10 PT: not merged; now mergeable=false after #347 merged (likely the CHANGELOG top entry). Next: update the branch, wait for CI, merge via /forgejo-merge (expected main tip 78611f1 plus the rc.54 prerelease commit), then delete the branch.",
+    "created_at": "2026-11-28T16:18:09-08:00",
+    "id": 54792,
+    "updated_at": "2026-11-28T16:18:09-08:00",
+    "user": "cody"
+   }
+  ],
+  "created_at": "2026-11-28T12:19:31-08:00",
+  "head": "docs/346-bench-plan-refresh",
+  "kind": "pull",
+  "labels": [],
+  "merge_commit_sha": null,
+  "merged": false,
+  "milestone": null,
+  "number": 349,
+  "reviews": [],
+  "state": "open",
+  "title": "docs(bench): bring HARDWARE-TESTING.md in line with the current bench runner",
+  "user": "cody"
+ },
+ {
+  "assignees": [],
+  "body": "Part of bryantserver/k8s#2956: only short, light jobs go to the light runner pool (Cody, 2026-11-28: \"only light jobs should go to light runners\").\n\nMove macos.yml's `Does this push need a Mac` job (2 s average, 13 s max, a checkout and one shell script) to `runs-on: ${{ vars.LIGHT_RUNNER || 'ubuntu-latest' }}`. whiskerless and dreame-valetudo get the identical change.\n\nNot moved: hassfest, HACS and shellcheck (each runs a Docker image), the Python, quality and floor jobs (minutes long), and the release plumbing jobs (they publish, they are not checks).\n",
+  "closed_at": "2026-11-28T20:37:02-08:00",
+  "comments": [],
+  "created_at": "2026-11-28T19:21:06-08:00",
+  "kind": "issue",
+  "labels": [],
+  "milestone": null,
+  "number": 350,
+  "state": "closed",
+  "title": "Move the macOS scope check to the light runner pool",
+  "user": "cody"
+ },
+ {
+  "assignees": [],
+  "base": "main",
+  "body": "Closes #350\n\nPart of bryantserver/k8s#2956: only short, light jobs go to the light runner pool (Cody: \"only light jobs should go to light runners\").\n\n`macos.yml` job `Does this push need a Mac` moves to `runs-on: ${{ vars.LIGHT_RUNNER || 'ubuntu-latest' }}`: 2 s average, 13 s max, a checkout and one shell script. The sibling repo gets the identical change.\n\nLeft on ubuntu-latest: hassfest, HACS and shellcheck (each runs a Docker image), the Python, quality and floor jobs (minutes long), and the release jobs (they publish).\n",
+  "closed_at": "2026-11-28T20:37:02-08:00",
+  "comments": [
+   {
+    "body": "<!-- ai-review -->\n**AI review** of `b8b8648ffc`: One-line change moving the macOS scope-check job to the light runner pool with a safe fallback, exactly as issue #350 requests. No issues found.\n\nNo findings.\n\nDisagree? Reply on this PR with your reasoning; the reviewer re-reads every reply.\n<!-- ai-review-state W10= -->",
+    "created_at": "2026-11-28T19:28:10-08:00",
+    "id": 55879,
+    "updated_at": "2026-11-28T20:25:42-08:00",
+    "user": "forgejo-actions"
+   },
+   {
+    "body": "Status 2026-11-28 ~20:10 PT (session closed by Cody's request): CI was broken repo-wide by project-rules #171 until #175 merged (main now a65370f3). Left: update this branch onto its base so CI reruns against fixed main, confirm the moved jobs ran on a light runner and every required check is green, then merge via /forgejo-merge and prune the branch/worktree. Order per bryantserver/k8s#2956: project-rules #173 first, then archiver, homebrew-tap, whiskerless, dreame-valetudo, cody/agents (dispatch Cross-repo tests once after merge and confirm it ran on light), k8s last (message the Casa merge-order session first).",
+    "created_at": "2026-11-28T20:02:28-08:00",
+    "id": 56137,
+    "updated_at": "2026-11-28T20:02:28-08:00",
+    "user": "cody"
+   },
+   {
+    "body": "Status: every check is green except AI review, which errors on the SisyphusMD owner exemption (project-rules#178 is unreadable here: the org has no ISSUE_READ_TOKEN secret; another session owns that fix). Left: once that is fixed, re-trigger AI review (close and reopen), confirm the moved jobs ran on a light runner, merge via /forgejo-merge, prune the branch and worktree.\n",
+    "created_at": "2026-11-28T20:22:15-08:00",
+    "id": 56274,
+    "updated_at": "2026-11-28T20:22:15-08:00",
+    "user": "cody"
+   },
+   {
+    "body": "The owner exemption is reverted; re-running the AI review on this head.\n",
+    "created_at": "2026-11-28T20:24:48-08:00",
+    "id": 56307,
+    "updated_at": "2026-11-28T20:24:48-08:00",
+    "user": "cody"
+   },
+   {
+    "body": "Merged (main 8f1839b). The scope job ran on light-medium-2 in this PR run.\n",
+    "created_at": "2026-11-28T20:37:17-08:00",
+    "id": 56327,
+    "updated_at": "2026-11-28T20:37:17-08:00",
+    "user": "cody"
+   }
+  ],
+  "created_at": "2026-11-28T19:22:14-08:00",
+  "head": "refs/pull/351/head",
+  "kind": "pull",
+  "labels": [],
+  "merge_commit_sha": "8f1839b44ceb6926d5211789295130225dc3a350",
+  "merged": true,
+  "milestone": null,
+  "number": 351,
+  "reviews": [],
+  "state": "closed",
+  "title": "ci(macos): run the macOS scope check on the light runner pool (a 2 s shell check, only light jobs belong there, #350)",
+  "user": "cody"
+ },
+ {
+  "assignees": [],
+  "body": "Found in the rc.54 X40 bench run (#346), 2026-11-28.\n\n`fastboot getvar config` on the X40 returns a different value depending on the firmware on the robot, not on the loader payload:\n- stock firmware: `d97c4de6f64818765e2faf9f14309818`\n- rooted (July DustBuilder image): `d97c4de6f6481876621d11c8171dddb0`\n\nBoth loaders (July per-robot and Dustfab) report the stock value on a stock robot. So #345's premise (the tail changes per payload, recon re-records it) is wrong, and `root --force` after a stock restore always safety-stops: recon recorded the rooted value, the robot now reports the stock one. The check.txt token only covers `config[0:4]`, which is identical for both.\n\nWorked around by hand on the bench: recon/config.txt switched to the live stock value, old value kept in config-history.txt.\n\nAlso seen: the Dustfab loader paired with the July image fails `oem prep` with \"Wrong image, use the individual stage2 one\"; the July per-robot loader succeeds.\n\nPlan: decide which part of the config value identifies the robot (the first 16 hex look stable), compare only that in the root gate, and keep the full value as provenance. Fix or revert #345 accordingly.\n\nParked 2026-11-28 at Cody's request (\"Issues should be written and then parked\"); picks up with the pre-release campaign, #346.",
+  "closed_at": null,
+  "comments": [],
+  "created_at": "2026-11-28T21:49:24-08:00",
+  "kind": "issue",
+  "labels": [
+   "status:blocked",
+   "type:bug"
+  ],
+  "milestone": null,
+  "number": 352,
+  "state": "open",
+  "title": "Root gate: the config value changes between stock and rooted firmware, so re-root after a stock restore always safety-stops",
+  "user": "cody"
+ },
+ {
+  "assignees": [],
+  "body": "Found in the rc.54 X40 bench run (#346), 2026-11-28.\n\n`ssh-wrong-key` passed while the bench host was on home Wi-Fi: a LAN device answers at 192.168.5.1 and refused the key, which the scenario counted as the robot rejecting it. Re-run on the robot AP gave a real pass.\n\nPlan: before judging the key result, prove the host at 192.168.5.1 is the robot (the identity check install already does), and fail the scenario as \"not on the robot AP\" otherwise.\n\nParked 2026-11-28 at Cody's request (\"Issues should be written and then parked\"); picks up with the pre-release campaign, #346.",
+  "closed_at": null,
+  "comments": [],
+  "created_at": "2026-11-28T21:49:25-08:00",
+  "kind": "issue",
+  "labels": [
+   "status:blocked",
+   "type:bug"
+  ],
+  "milestone": null,
+  "number": 353,
+  "state": "open",
+  "title": "Bench: ssh-wrong-key can pass against a LAN host at 192.168.5.1",
+  "user": "cody"
+ },
+ {
+  "assignees": [],
+  "body": "Found in the rc.54 X40 bench run (#346), 2026-11-28.\n\nThe tool's backups hold only `/mnt/private/ULI/factory` and `/mnt/misc`. A stock restore plus factory reset then loses, with no copy anywhere:\n- the map (`/data/map`, `/data/DivideMap`)\n- the Valetudo config (`/data/valetudo_config.json`: MQTT identity, settings)\n- the clean log (`/data/config/ava/clean_log.db`), from which the firmware recomputes lifetime totals at boot, so editing `clean_log.json` does not stick\n\nOn the X40 this cost the map and the lifetime totals (53 cleanups, 2833 min, 377 m²). Consumables survived in `/mnt/misc/consumable.json` and were restored from backup.\n\nPlan: add those `/data` paths to the pre-restore backup, and offer to put them back after re-root (map, Valetudo config and clean log together, since they reference each other).\n\nParked 2026-11-28 at Cody's request (\"Issues should be written and then parked\"); picks up with the pre-release campaign, #346.",
+  "closed_at": null,
+  "comments": [],
+  "created_at": "2026-11-28T21:49:25-08:00",
+  "kind": "issue",
+  "labels": [
+   "status:blocked",
+   "type:bug"
+  ],
+  "milestone": null,
+  "number": 354,
+  "state": "open",
+  "title": "Backups miss the map, Valetudo config and clean log, so a stock restore loses them",
+  "user": "cody"
+ },
+ {
+  "assignees": [],
+  "body": "Found in the rc.54 X40 bench run (#346), 2026-11-28.\n\n1. Docs: the X40's AP comes up only after it has fully booted; then hold the two outer buttons (spot and dock) until it says \"waiting for the network configuration\". The current steps don't say the robot must be on first.\n2. `rekey-wrong-serial`: the \"Try another serial?\" prompt expects **y** (the tool then fills the right serial); answering n fails the scenario. The wording reads the other way round.\n3. After a re-root with an older per-robot image, install tried the workspace bench key, but that firmware only trusts the key it was built with; it took `DREAME_SSHKEY` to proceed. Install also probes 192.168.5.1 immediately, before the host has had a chance to join the AP.\n\nPlan: fix the AP doc step, reword the prompt, and have install try the key recorded for the staged image (and wait for the AP) before failing.\n\nParked 2026-11-28 at Cody's request (\"Issues should be written and then parked\"); picks up with the pre-release campaign, #346.",
+  "closed_at": null,
+  "comments": [],
+  "created_at": "2026-11-28T21:49:25-08:00",
+  "kind": "issue",
+  "labels": [
+   "status:blocked",
+   "type:chore"
+  ],
+  "milestone": null,
+  "number": 355,
+  "state": "open",
+  "title": "X40 bench polish: AP-mode doc step, rekey-wrong-serial prompt wording, install key and AP wait",
+  "user": "cody"
+ },
+ {
+  "assignees": [],
+  "body": "Dustfab does not know this X40's config value (\"Unknown config value\"). Cody uploaded the check data on 2026-11-28; it is in human review, no ETA, and expires 2026-12-29:\nhttps://fab.valetudo.cloud/build/dreame/r2416/check/c9b988a3b5017fbbb/dc78bb5d48ea59eafa08c9570bb7901d9e58f637525bd6f1757bc1f495f3064e\n\nMeanwhile the X40 runs the original July 2026 DustBuilder image, re-rooted off-book with its own loader, Valetudo 2026.10.0, settings matched to the other robots.\n\nPlan: once the check is approved (re-check before 12-29), order the Dustfab build and re-root the X40 with the tool's normal path, as the release proof for the Dustfab root on this model.\n\nParked 2026-11-28: waits on Dustfab's human review.",
+  "closed_at": null,
+  "comments": [],
+  "created_at": "2026-11-28T21:49:25-08:00",
+  "kind": "issue",
+  "labels": [
+   "status:blocked",
+   "type:chore"
+  ],
+  "milestone": null,
+  "number": 356,
+  "state": "open",
+  "title": "Re-root the X40 through Dustfab once its check job is approved",
   "user": "cody"
  }
 ]

@@ -149,3 +149,9 @@ Not yet proven on a robot. Next: a recon run on an X40 Ultra, which gets the sam
 ## cody, 2026-11-27T09:00:12-08:00
 
 Status: v0.3.0-rc.53 is published and the dreame-valetudo-rc Homebrew formula now points at it. The X40 Ultra recon run is next.
+
+## cody, 2026-11-28T11:20:04-08:00
+
+Proven on hardware with v0.3.0-rc.53 on an X40 Ultra (r2416, the same Dustfab FSBL and payload as the L40 Ultra). FEL came up (soc 0x1855). `fel-boot` loaded the FSBL and payload in 12 s, the robot re-enumerated as fastboot 13 s later, and `getvar config` answered. The handoff this issue reports is fixed.
+
+The same run then hit a separate problem, which gets its own issue: the `config` value the Dustfab payload reports differs from the one the old dustbuilder payload reported for the same robot in July, in the last 16 hex characters only. The tool's identity check therefore refuses the robot.

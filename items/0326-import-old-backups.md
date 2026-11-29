@@ -23,3 +23,8 @@ Here is my manual workaround:
 % echo 'config: aebd2a2f6a86<REDACTED>' > ~/dreame-valetudo/work/robots/r2492-aebd2a2f6a86/recon/config.txt
 ```
 Essentially just the zip with the `dustx___.bin` files and the `config` value at that time need to be put into the correct place. After that, running `restore` automatically unpacks the zip, decrypts the `dustx___.bin`s and places all the other necessary files.
+
+
+## cody, 2026-11-28T11:24:31-08:00
+
+Status: not started. It's lower priority than the bench campaign for 0.3.0 (#346).

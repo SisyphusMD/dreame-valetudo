@@ -8,3 +8,7 @@ The Secrets table in `packaging/README.md` says it is derived from the workflows
 Fix: add both rows, say whether each is held at the org level or the repo level, and merge the two tap-token rows into one. Then check whiskerless's table for the same gap.
 
 Found by the commit review during the #325 merge.
+
+## cody, 2026-11-28T11:24:30-08:00
+
+Status: filed, not started. It's a docs-only fix and doesn't block the bench work (#346).

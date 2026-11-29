@@ -347,3 +347,16 @@ Generated nightly from the primary Forgejo; do not edit. `json/` holds the full 
 | 341 | pull | closed | [chore(ci): call the shared issue-archive workflow](items/0341-chore-ci-call-the-shared-issue-archive-workflow.md) |
 | 342 | issue | closed | [test: the README stable-outage check fails every rc cut](items/0342-test-the-readme-stable-outage-check-fails-every-rc-cut.md) |
 | 343 | pull | closed | [test: check the README stable-outage warning only on stable cuts](items/0343-test-check-the-readme-stable-outage-warning-only-on-stable-c.md) |
+| 344 | issue | closed | [Vendored release scripts lost their executable bit](items/0344-vendored-release-scripts-lost-their-executable-bit.md) |
+| 345 | issue | closed | [recon: the Dustfab payload reports a different config value than dustbuilder did for the same robot](items/0345-recon-the-dustfab-payload-reports-a-different-config-value-t.md) |
+| 346 | issue | open | [bench: audit the test plans and run the full pre-release campaign on all three robots](items/0346-bench-audit-the-test-plans-and-run-the-full-pre-release-camp.md) |
+| 347 | pull | closed | [fix(recon): re-record a robot whose config came from the old dustbuilder payload](items/0347-fix-recon-re-record-a-robot-whose-config-came-from-the-old-d.md) |
+| 348 | pull | closed | [chore(standard): restore the executable bit on the vendored release scripts](items/0348-chore-standard-restore-the-executable-bit-on-the-vendored-re.md) |
+| 349 | pull | open | [docs(bench): bring HARDWARE-TESTING.md in line with the current bench runner](items/0349-docs-bench-bring-hardware-testing-md-in-line-with-the-curren.md) |
+| 350 | issue | closed | [Move the macOS scope check to the light runner pool](items/0350-move-the-macos-scope-check-to-the-light-runner-pool.md) |
+| 351 | pull | closed | [ci(macos): run the macOS scope check on the light runner pool (a 2 s shell check, only light jobs belong there, #350)](items/0351-ci-macos-run-the-macos-scope-check-on-the-light-runner-pool-.md) |
+| 352 | issue | open | [Root gate: the config value changes between stock and rooted firmware, so re-root after a stock restore always safety-stops](items/0352-root-gate-the-config-value-changes-between-stock-and-rooted-.md) |
+| 353 | issue | open | [Bench: ssh-wrong-key can pass against a LAN host at 192.168.5.1](items/0353-bench-ssh-wrong-key-can-pass-against-a-lan-host-at-192-168-5.md) |
+| 354 | issue | open | [Backups miss the map, Valetudo config and clean log, so a stock restore loses them](items/0354-backups-miss-the-map-valetudo-config-and-clean-log-so-a-stoc.md) |
+| 355 | issue | open | [X40 bench polish: AP-mode doc step, rekey-wrong-serial prompt wording, install key and AP wait](items/0355-x40-bench-polish-ap-mode-doc-step-rekey-wrong-serial-prompt-.md) |
+| 356 | issue | open | [Re-root the X40 through Dustfab once its check job is approved](items/0356-re-root-the-x40-through-dustfab-once-its-check-job-is-approv.md) |
