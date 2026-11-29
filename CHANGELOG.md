@@ -6,6 +6,8 @@ to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+- The vendored release scripts are executable again, matching the standard (project-rules#159; #344).
+- Recon recognizes a robot recorded under the old dustbuilder payload, whose config value differs from Dustfab's after the first bytes, and re-records it instead of refusing it as a different robot. The old value is kept in `recon/config-history.txt`, the payload that reported each value is recorded so a differing value under the same payload still stops, and re-recording clears the completed-recon and staged-image markers so the image is rebuilt (#345).
 - HARDWARE-TESTING.md matches the current bench runner: homebrew-rc campaign example, generated bench keys, the exact operator steps for `fel-not-entered`, `ctrl-c-recon`, `ssh-wrong-key` and `rekey-wrong-serial`, and the failure table is one table again (#346).
 - issue-archive calls project-rules' shared workflow instead of carrying a copy of the job and script (#340).
 - FEL loading no longer runs sunxi-fel's secure-boot workaround, after which the current Dustfab payload never reached fastboot (#325).

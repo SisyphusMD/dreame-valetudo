@@ -47,8 +47,9 @@ Once fastboot is up, recon is non-destructive:
 
 - `getvar config` — the 16-byte device identity blob (also what `dreame-valetudo` records as
   `config: <32 hex>`). Its first four bytes drive the flash token (see
-  [03](03-flash-authorization-token.md)); the back half drifts between sessions, so **never pin the
-  full config** — only the first four bytes are stable.
+  [03](03-flash-authorization-token.md)); the back half is stable across sessions under one stage1
+  payload but differs between payloads (dustbuilder versus Dustfab), so only the first four bytes
+  identify the robot across a payload change.
 - Read and **back up the genuine toc0 and toc1 to the host** — this laptop-side copy is the true
   revert set, independent of the on-device redundancy mirror.
 - Read the eFuse ROTPK to check the secure-boot state (see [05](05-efuse-rotpk-secure-boot.md)).
