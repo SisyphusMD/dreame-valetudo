@@ -352,7 +352,7 @@ Generated nightly from the primary Forgejo; do not edit. `json/` holds the full 
 | 346 | issue | open | [bench: audit the test plans and run the full pre-release campaign on all three robots](items/0346-bench-audit-the-test-plans-and-run-the-full-pre-release-camp.md) |
 | 347 | pull | closed | [fix(recon): re-record a robot whose config came from the old dustbuilder payload](items/0347-fix-recon-re-record-a-robot-whose-config-came-from-the-old-d.md) |
 | 348 | pull | closed | [chore(standard): restore the executable bit on the vendored release scripts](items/0348-chore-standard-restore-the-executable-bit-on-the-vendored-re.md) |
-| 349 | pull | open | [docs(bench): bring HARDWARE-TESTING.md in line with the current bench runner](items/0349-docs-bench-bring-hardware-testing-md-in-line-with-the-curren.md) |
+| 349 | pull | closed | [docs(bench): bring HARDWARE-TESTING.md in line with the current bench runner](items/0349-docs-bench-bring-hardware-testing-md-in-line-with-the-curren.md) |
 | 350 | issue | closed | [Move the macOS scope check to the light runner pool](items/0350-move-the-macos-scope-check-to-the-light-runner-pool.md) |
 | 351 | pull | closed | [ci(macos): run the macOS scope check on the light runner pool (a 2 s shell check, only light jobs belong there, #350)](items/0351-ci-macos-run-the-macos-scope-check-on-the-light-runner-pool-.md) |
 | 352 | issue | open | [Root gate: the config value changes between stock and rooted firmware, so re-root after a stock restore always safety-stops](items/0352-root-gate-the-config-value-changes-between-stock-and-rooted-.md) |
@@ -360,3 +360,7 @@ Generated nightly from the primary Forgejo; do not edit. `json/` holds the full 
 | 354 | issue | open | [Backups miss the map, Valetudo config and clean log, so a stock restore loses them](items/0354-backups-miss-the-map-valetudo-config-and-clean-log-so-a-stoc.md) |
 | 355 | issue | open | [X40 bench polish: AP-mode doc step, rekey-wrong-serial prompt wording, install key and AP wait](items/0355-x40-bench-polish-ap-mode-doc-step-rekey-wrong-serial-prompt-.md) |
 | 356 | issue | open | [Re-root the X40 through Dustfab once its check job is approved](items/0356-re-root-the-x40-through-dustfab-once-its-check-job-is-approv.md) |
+| 357 | issue | closed | [Recon: a Ctrl-C during the recovery pull leaves the refresh marker set, so root and restore refuse the older good capture](items/0357-recon-a-ctrl-c-during-the-recovery-pull-leaves-the-refresh-m.md) |
+| 358 | issue | closed | [Bench: usb-drop-recon expects the refresh marker that recon clears after a failed pull](items/0358-bench-usb-drop-recon-expects-the-refresh-marker-that-recon-c.md) |
+| 359 | pull | closed | [fix(recon): leave a failed pull's state after a Ctrl-C or USB drop mid-pull, and bench it](items/0359-fix-recon-leave-a-failed-pull-s-state-after-a-ctrl-c-or-usb-.md) |
+| 360 | issue | open | [A refresh marker left by the old Ctrl-C bug may keep an intact recovery capture refused](items/0360-a-refresh-marker-left-by-the-old-ctrl-c-bug-may-keep-an-inta.md) |

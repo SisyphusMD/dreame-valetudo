@@ -6213,10 +6213,10 @@
   "closed_at": null,
   "comments": [
    {
-    "body": "<!-- ai-review -->\n**AI review** of `9c2f852fb1`: The PR updates the manylinux Docker image pin and digest. It correctly references the standing issue without closing it, and the 'No tests' justification is valid for a dependency bump.\n\nNo findings.\n\nDisagree? Reply on this PR with your reasoning; the reviewer re-reads every reply.\n<!-- ai-review-state W10= -->",
+    "body": "<!-- ai-review -->\n**AI review** of `574b6b6160`: Straightforward Renovate patch bump of the manylinux_2_28 Docker image (tag and digest updated together, renovate annotation preserved, linked to standing issue #294). No issues found.\n\nNo findings.\n\nDisagree? Reply on this PR with your reasoning; the reviewer re-reads every reply.\n<!-- ai-review-state W10= -->",
     "created_at": "2026-11-20T23:03:46-08:00",
     "id": 41139,
-    "updated_at": "2026-11-28T21:06:14-08:00",
+    "updated_at": "2026-11-29T19:04:23-08:00",
     "user": "forgejo-actions"
    }
   ],
@@ -7099,6 +7099,13 @@
     "id": 56493,
     "updated_at": "2026-11-28T21:49:40-08:00",
     "user": "cody"
+   },
+   {
+    "body": "Status 2026-11-29 ~18:25 PT, PR #349 (bench doc refresh): ready to merge at head b8ce7c2, all 19 CI statuses green, and the AI review has no open findings. The body now says Refs #346, because the campaigns stay open here. The ctrl-c-recon operator text in bench.py and the doc row now name the interrupt point for each recon path: during the 'Pulling <name>.bin (n of N)' line when recon pulls the recovery backup, and at the first [y/N] question when it skips the pull for firmware-write history. They also warn that an abandoned pull leaves the capture distrusted. The old 'while recon waits for FEL' advice never reached recorded state. Pinned by a new test in test_bench.py. Reviews surfaced two recon follow-ups: #357 (a Ctrl-C during the pull leaves the refresh marker set) and #358 (usb-drop-recon expects a marker that recon clears). Both affect those scenarios in the coming campaigns. Next: the planner merges #349; then the D10S campaigns as planned above.",
+    "created_at": "2026-11-29T18:30:53-08:00",
+    "id": 57546,
+    "updated_at": "2026-11-29T18:30:53-08:00",
+    "user": "cody"
    }
   ],
   "created_at": "2026-11-28T11:24:18-08:00",
@@ -7170,14 +7177,14 @@
  {
   "assignees": [],
   "base": "main",
-  "body": "Part of #346 (the bench campaign audit).\n\nCorrects the stale items the audit found in docs/HARDWARE-TESTING.md against bench.py:\n\n- campaign example uses the homebrew-rc channel and the current rc\n- rekey scenarios: leave DREAME_SSHKEY unset so the conductor generates a key per scenario\n- operator steps for fel-not-entered (answer YES to repeat recon), ctrl-c-recon, ssh-wrong-key (standalone DREAME_SSHKEY run) and rekey-wrong-serial (answer Yes to Try another serial?, approve the write)\n- the failure table is one table again (two prose paragraphs moved below it)\n\nctrl-c-recon: on a stock robot the first [y/N] question comes after the recovery archive is published, so the old advice failed the scenario; the runner's operator text in bench.py says the same now.\n\nChecks: test_bench.py (437 passed), ruff. Codex review findings addressed.\n",
-  "closed_at": null,
+  "body": "Refs #346 (the bench campaign audit; the campaigns themselves remain open there).\n\nCorrects the stale items the audit found in docs/HARDWARE-TESTING.md against bench.py:\n\n- campaign example uses the homebrew-rc channel and the current rc\n- rekey scenarios: leave DREAME_SSHKEY unset so the conductor generates a key per scenario\n- operator steps for fel-not-entered (answer YES to repeat recon), ctrl-c-recon, ssh-wrong-key (standalone DREAME_SSHKEY run) and rekey-wrong-serial (answer Yes to Try another serial?, approve the write)\n- the failure table is one table again (two prose paragraphs moved below it)\n\nctrl-c-recon: when recon pulls the recovery backup, its first [y/N] question comes after the archive is published, so the old advice failed the scenario. The operator text in bench.py and the doc row now name the cue for each recon path: Ctrl-C while a `Pulling <name>.bin (n of N)` line is up when it pulls, the first [y/N] question when it skips the pull for firmware-write history, and always finish the retry, because an abandoned pull leaves root and stock restore refusing the capture. Both landing points come after recon binds the robot and records its config, so the retry really resumes recorded state (interrupting while it waits for FEL, as an earlier draft said, would not). Pinned by `test_ctrl_c_recon_guidance_names_the_interrupt_point_for_both_recon_paths`.\n\nChecks: full Python suite (2513 passed), ruff, mypy. Codex and qx review findings addressed; two recon follow-ups they surfaced are #357 and #358.\n",
+  "closed_at": "2026-11-29T18:31:34-08:00",
   "comments": [
    {
-    "body": "<!-- ai-review -->\n**AI review** of `1b6a752eaf`: Documentation corrections to HARDWARE-TESTING.md aligning operator instructions with the current bench runner, plus a matching operator-text string update in bench.py and a CHANGELOG entry. The diff is small, focused on one concern, and the code change is a string literal only — no new behaviour requiring tests.\n\nNo findings.\n\nDisagree? Reply on this PR with your reasoning; the reviewer re-reads every reply.\n<!-- ai-review-state W10= -->",
+    "body": "<!-- ai-review -->\n**AI review** of `b8ce7c2b05`: Documentation refresh for HARDWARE-TESTING.md and bench.py operator text, with a new test pinning the ctrl-c-recon guidance. Both earlier findings are resolved: the correct Pulling-line cue replaces the wrong 'waits for FEL' text, and the test is now in the diff.\n\n### Resolved\n\n- **F1** (blocking, `src/dreame_valetudo/bench.py:181`) Stock-robot ctrl-c-recon cue tells operator to interrupt at the wrong point: \n  - Reviewer: The operator text now names the Pulling-line cue for the pull path and the first [y/N] question for the skip path. The test asserts 'waits for FEL' is absent from both bench.py guidance and the doc row.\n- **F2** (blocking, `tests/python/test_bench.py:4253`) Test pinning the ctrl-c-recon guidance is not in the diff: \n  - Reviewer: The test test_ctrl_c_recon_guidance_names_the_interrupt_point_for_both_recon_paths is now in the diff, checking both bench.py operator text and the doc row, and pinning the source format strings.\n\n\nDisagree? Reply on this PR with your reasoning; the reviewer re-reads every reply.\n<!-- ai-review-state W3siaWQiOiAiRjEiLCAiZmlsZSI6ICJzcmMvZHJlYW1lX3ZhbGV0dWRvL2JlbmNoLnB5IiwgImxpbmUiOiAxODEsICJzZXZlcml0eSI6ICJibG9ja2luZyIsICJzdGF0dXMiOiAicmVzb2x2ZWQiLCAidGl0bGUiOiAiU3RvY2stcm9ib3QgY3RybC1jLXJlY29uIGN1ZSB0ZWxscyBvcGVyYXRvciB0byBpbnRlcnJ1cHQgYXQgdGhlIHdyb25nIHBvaW50IiwgImRldGFpbCI6ICIiLCAicmVzcG9uc2UiOiAiVGhlIG9wZXJhdG9yIHRleHQgbm93IG5hbWVzIHRoZSBQdWxsaW5nLWxpbmUgY3VlIGZvciB0aGUgcHVsbCBwYXRoIGFuZCB0aGUgZmlyc3QgW3kvTl0gcXVlc3Rpb24gZm9yIHRoZSBza2lwIHBhdGguIFRoZSB0ZXN0IGFzc2VydHMgJ3dhaXRzIGZvciBGRUwnIGlzIGFic2VudCBmcm9tIGJvdGggYmVuY2gucHkgZ3VpZGFuY2UgYW5kIHRoZSBkb2Mgcm93LiJ9LCB7ImlkIjogIkYyIiwgImZpbGUiOiAidGVzdHMvcHl0aG9uL3Rlc3RfYmVuY2gucHkiLCAibGluZSI6IDQyNTMsICJzZXZlcml0eSI6ICJibG9ja2luZyIsICJzdGF0dXMiOiAicmVzb2x2ZWQiLCAidGl0bGUiOiAiVGVzdCBwaW5uaW5nIHRoZSBjdHJsLWMtcmVjb24gZ3VpZGFuY2UgaXMgbm90IGluIHRoZSBkaWZmIiwgImRldGFpbCI6ICIiLCAicmVzcG9uc2UiOiAiVGhlIHRlc3QgdGVzdF9jdHJsX2NfcmVjb25fZ3VpZGFuY2VfbmFtZXNfdGhlX2ludGVycnVwdF9wb2ludF9mb3JfYm90aF9yZWNvbl9wYXRocyBpcyBub3cgaW4gdGhlIGRpZmYsIGNoZWNraW5nIGJvdGggYmVuY2gucHkgb3BlcmF0b3IgdGV4dCBhbmQgdGhlIGRvYyByb3csIGFuZCBwaW5uaW5nIHRoZSBzb3VyY2UgZm9ybWF0IHN0cmluZ3MuIn1d -->",
     "created_at": "2026-11-28T13:07:37-08:00",
     "id": 53908,
-    "updated_at": "2026-11-28T16:36:40-08:00",
+    "updated_at": "2026-11-29T18:21:20-08:00",
     "user": "forgejo-actions"
    },
    {
@@ -7189,15 +7196,15 @@
    }
   ],
   "created_at": "2026-11-28T12:19:31-08:00",
-  "head": "docs/346-bench-plan-refresh",
+  "head": "refs/pull/349/head",
   "kind": "pull",
   "labels": [],
-  "merge_commit_sha": null,
-  "merged": false,
+  "merge_commit_sha": "e1a64686f1e5923e143af65cb5d3937b4d3962ce",
+  "merged": true,
   "milestone": null,
   "number": 349,
   "reviews": [],
-  "state": "open",
+  "state": "closed",
   "title": "docs(bench): bring HARDWARE-TESTING.md in line with the current bench runner",
   "user": "cody"
  },
@@ -7353,6 +7360,139 @@
   "number": 356,
   "state": "open",
   "title": "Re-root the X40 through Dustfab once its check job is approved",
+  "user": "cody"
+ },
+ {
+  "assignees": [],
+  "body": "Found reviewing the ctrl-c-recon guidance in PR #349 (bench doc refresh, Refs #346).\n\nRecon writes the recovery-capture refresh marker (`begin_recovery_refresh`, `phases/recon.py` around line 408) before it stages a new pull. When the pull errors (`pulled is False`), recon clears the marker again, because the replacement never left staging and any older capture on disk is untouched; leaving it set would make root and stock restore refuse a complete, proven un-brick copy.\n\nA Ctrl-C during the pull reaches the same physical state by another route: `_capture_recovery_into` catches only `Exception`, so `KeyboardInterrupt` passes through, and `_pull_recovery_backup_unprotected`'s `finally` only removes staging. The marker stays, and root (`phases/root.py` `_has_recovery_backup`) and restore (`phases/restore.py` around line 883) refuse the older capture until a later recon finishes a pull.\n\nPlan: clear the marker when the interrupt lands before the first rename in `_publish_recovery_capture`, and keep it set for an interrupt inside the rename loop (a genuinely mixed generation). Pin both cases with phase tests (a runner that raises KeyboardInterrupt on `get_staged`, and one during publish). Then shorten the ctrl-c-recon \"do not abandon the retry\" guidance in bench.py and HARDWARE-TESTING.md.",
+  "closed_at": "2026-11-30T02:06:13-08:00",
+  "comments": [
+   {
+    "body": "Related, suspected (qx review of PR #349): with the ctrl-c-recon interrupt now during the pull, it lands after _record_config. When that recon re-records the config (the #345 payload-change path), _record_config clears the recon completion marker, so _recon_interruption_failures reports 'recon completion state changed during the interrupted run': ctrl-c-recon calls it without allow_recon_invalidation=True, unlike usb-drop-recon. Fix with the rest of this issue: pass the flag when the marker cleared because the config was re-recorded, or say in the guidance that a run printing the re-recorded-config notice cannot be this scenario.",
+    "created_at": "2026-11-29T18:20:32-08:00",
+    "id": 57543,
+    "updated_at": "2026-11-29T18:20:32-08:00",
+    "user": "cody"
+   },
+   {
+    "body": "In progress: #357 and #358 are being worked together on branch fix/357-recon-interrupt-marker.",
+    "created_at": "2026-11-30T01:29:43-08:00",
+    "id": 57917,
+    "updated_at": "2026-11-30T01:32:28-08:00",
+    "user": "cody"
+   },
+   {
+    "body": "Status: fixed in PR #359 (head 32d5521, all checks green, AI review no findings), not yet merged. A Ctrl-C before the first publish rename (staging setup, pull or flush) now leaves the failed-pull state: marker cleared, staging removed, older capture trusted. A Ctrl-C once renaming starts keeps the marker, and a marker already set when recon starts is no longer cleared by a later failed or interrupted pull (that pull records backup=missing). ctrl-c-recon accepts a completion cleared by a re-recorded config only when config.txt holds a valid, different value for the same robot and no completion was written; it also now requires the capture unchanged and staging gone after the interrupt. The do-not-abandon guidance is gone from bench.py and HARDWARE-TESTING.md. Next: merge; first hardware evidence is the next ctrl-c-recon run.",
+    "created_at": "2026-11-30T01:59:38-08:00",
+    "id": 57936,
+    "updated_at": "2026-11-30T01:59:38-08:00",
+    "user": "cody"
+   },
+   {
+    "body": "Status (Focus day planner): PR #359 merged at 9fb38439 (closes #357 and #358), ancestry verified. Not released: both bench scenarios need a hardware run on a build with this change, and earlier ctrl-c-recon passes predate the stricter verdict, so the release is for Cody. The question of robots already holding an old marker is #360. The repo had no risk:* labels; project-rules bootstrap created them during this work.\n",
+    "created_at": "2026-11-30T02:06:51-08:00",
+    "id": 57961,
+    "updated_at": "2026-11-30T02:06:51-08:00",
+    "user": "cody"
+   }
+  ],
+  "created_at": "2026-11-29T18:14:21-08:00",
+  "kind": "issue",
+  "labels": [
+   "type:bug"
+  ],
+  "milestone": null,
+  "number": 357,
+  "state": "closed",
+  "title": "Recon: a Ctrl-C during the recovery pull leaves the refresh marker set, so root and restore refuse the older good capture",
+  "user": "cody"
+ },
+ {
+  "assignees": [],
+  "body": "Found reviewing PR #349 (bench doc refresh, Refs #346); not yet seen on hardware, since usb-drop-recon has not run in the rc.54 campaign.\n\nThe usb-drop-recon conductor (`bench.py` around line 2640) passes only when, after the dropped read, recon's backup state is `missing` and `RECOVERY_REFRESH_FILE` is still present, and HARDWARE-TESTING.md says the capture is \"rejected behind the refresh marker\".\n\nBut a dropped cable makes a `fastboot get_staged` call fail, `_capture_recovery_into` turns any `Exception` into `False`, and the `pulled is False` branch in `phases/recon.py` (around line 461) clears the refresh marker on purpose (and sets `backup=obtained` when an older capture is valid). So on real hardware the conductor's check looks unpassable: the scenario would record a failure for exactly the behavior recon was designed to have. Only a stubbed `recon` covers this in `tests/python/test_bench.py`.\n\nPlan: confirm with a phase-level test (runner failing `get_staged` mid-pull) what state recon leaves, then align the conductor's verdict and the doc row with recon's intended behavior (staging discarded, older capture kept and trusted, no new generation published), rather than the marker.",
+  "closed_at": "2026-11-30T02:06:13-08:00",
+  "comments": [
+   {
+    "body": "In progress: #357 and #358 are being worked together on branch fix/357-recon-interrupt-marker.",
+    "created_at": "2026-11-30T01:29:44-08:00",
+    "id": 57921,
+    "updated_at": "2026-11-30T01:32:28-08:00",
+    "user": "cody"
+   },
+   {
+    "body": "Status: fixed in PR #359 (with #357; head 32d5521, all checks green, AI review no findings), not yet merged. New phase tests confirm what recon leaves after get_staged fails mid-pull: staging discarded, refresh marker cleared, nothing published, backup=obtained with a valid older capture (missing without one). usb-drop-recon now checks exactly that, and requires the retry to write a new provenance file. The HARDWARE-TESTING.md row says the same. The evidence key incomplete_generation_marker_observed is replaced by older_capture_kept (dropped_capture_discarded replaces interrupted_capture_rejected). Next: merge; first hardware evidence is the next usb-drop-recon run on a stock robot.",
+    "created_at": "2026-11-30T01:59:38-08:00",
+    "id": 57938,
+    "updated_at": "2026-11-30T01:59:38-08:00",
+    "user": "cody"
+   },
+   {
+    "body": "Status (Focus day planner): PR #359 merged at 9fb38439 (closes #357 and #358), ancestry verified. Not released: both bench scenarios need a hardware run on a build with this change, and earlier ctrl-c-recon passes predate the stricter verdict, so the release is for Cody. The question of robots already holding an old marker is #360. The repo had no risk:* labels; project-rules bootstrap created them during this work.\n",
+    "created_at": "2026-11-30T02:06:51-08:00",
+    "id": 57965,
+    "updated_at": "2026-11-30T02:06:51-08:00",
+    "user": "cody"
+   }
+  ],
+  "created_at": "2026-11-29T18:14:21-08:00",
+  "kind": "issue",
+  "labels": [
+   "type:bug"
+  ],
+  "milestone": null,
+  "number": 358,
+  "state": "closed",
+  "title": "Bench: usb-drop-recon expects the refresh marker that recon clears after a failed pull",
+  "user": "cody"
+ },
+ {
+  "assignees": [],
+  "base": "main",
+  "body": "Closes #357\nCloses #358\n\n**#357: Ctrl-C during recon's recovery pull.** Recon sets the refresh marker before it pulls a new capture. A failed pull cleared it again, but a Ctrl-C passed straight through, leaving the marker set, so root and stock restore refused the intact older capture until a later recon finished a pull.\n\nNow a Ctrl-C that lands while staging is prepared or the capture is still being pulled or flushed (before any publish rename starts) leaves the state a failed pull leaves: the marker comes back off, staging is removed and the older capture stays trusted. A Ctrl-C once renaming has started keeps the marker, since the capture on disk may mix two generations. A marker that was already set when recon started (an earlier refresh that stopped mid-rename or before its provenance was published) is no longer cleared by a later failed or interrupted pull; that pull records `backup=missing` instead of trusting a possibly mixed capture.\n\nThe `ctrl-c-recon` conductor now requires that interrupt to leave the capture on disk unchanged (no refresh marker or partial slice left) and staging removed, before the retry can hide either. It also accepts a completion marker cleared because recon re-recorded the config for a new payload (#345), but only when `config.txt` now holds a valid, different value for the same robot and no completion marker was written. The operator guidance in `bench.py` and HARDWARE-TESTING.md drops the \"do not abandon the retry\" warning, which no longer applies.\n\n**#358: `usb-drop-recon` verdict.** The conductor required `backup=missing` plus the refresh marker after the dropped read. Recon clears that marker on purpose after a failed pull, so on hardware the scenario could not pass. It now requires recon's failed-pull state: the recovery artifacts unchanged (nothing published, no marker left), staging removed, and `backup=obtained` when a valid older capture existed (`missing` otherwise). A read that actually completed fails because the archive or provenance changed. Since `backup=obtained` now also describes a kept older capture, the retry must write a new provenance file to count as completed (compared by file identity, since re-reading an unchanged flash reproduces the provenance byte for byte). The evidence keys `interrupted_capture_rejected` and `incomplete_generation_marker_observed` become `dropped_capture_discarded` and `older_capture_kept`.\n\n**Tests.** New phase-level recon tests: a runner raising KeyboardInterrupt on `get_staged` (fails on main: the marker stays set), one during the pre-rename flush and one on the second publish rename (marker kept; the following failed pull fails on main because it clears the marker), and a runner failing `get_staged` mid-pull with and without an older capture (pins the behaviour #358 relies on). Conductor tests reject a completed re-pull, a leftover marker, leftover staging and an older capture recorded as missing, and cover the re-recorded-config allowance on both sides.\n",
+  "closed_at": "2026-11-30T02:06:13-08:00",
+  "comments": [
+   {
+    "body": "Labelled `risk:backup` after the review started: this change decides when the recovery capture is trusted after an interrupted or failed pull. Please re-review on the high-risk route.",
+    "created_at": "2026-11-30T01:48:14-08:00",
+    "id": 57932,
+    "updated_at": "2026-11-30T01:48:14-08:00",
+    "user": "cody"
+   },
+   {
+    "body": "<!-- ai-review -->\n**AI review** of `32d5521cc7`: Well-structured fix for #357 and #358: a new `_InterruptedBeforePublish` exception cleanly separates a Ctrl-C before any publish rename (safe to clear the refresh marker) from one during/after renames (must keep it), the `stale_refresh` flag correctly prevents a later failed pull from clearing a marker left by a prior interrupted rename, and the bench conductors now match recon's actual failed-pull state. Tests are thorough and cover every new branch including the stale-marker interaction.\n\nNo findings.\n\nDisagree? Reply on this PR with your reasoning; the reviewer re-reads every reply.\n<!-- ai-review-state W10= -->",
+    "created_at": "2026-11-30T01:48:55-08:00",
+    "id": 57933,
+    "updated_at": "2026-11-30T02:04:47-08:00",
+    "user": "forgejo-actions"
+   }
+  ],
+  "created_at": "2026-11-30T01:47:51-08:00",
+  "head": "refs/pull/359/head",
+  "kind": "pull",
+  "labels": [
+   "risk:backup"
+  ],
+  "merge_commit_sha": "9fb384399842484204e00d1204870ffe66462315",
+  "merged": true,
+  "milestone": null,
+  "number": 359,
+  "reviews": [],
+  "state": "closed",
+  "title": "fix(recon): leave a failed pull's state after a Ctrl-C or USB drop mid-pull, and bench it",
+  "user": "cody"
+ },
+ {
+  "assignees": [],
+  "body": "Found while fixing #357 (PR #359). Before that fix, a Ctrl-C during recon's recovery pull left the refresh marker set, so root and stock restore refuse the older, intact capture. After #359 only a recon that completes a pull clears a marker that was already set when it started.\n\nQuestion to settle: can a robot be left with that old marker and no path that clears it? For example, a robot that hit the old bug and was then rooted with `--no-recovery-backup`, or one that never runs recon again. If so, its intact capture stays refused when stock restore is most needed.\n\nDone means: either a test or a code reading showing every such robot has a path back (and the operator is told it), or a fix that offers one, such as recon verifying the existing capture against its provenance and clearing a stale marker when every artifact matches.\n",
+  "closed_at": null,
+  "comments": [],
+  "created_at": "2026-11-30T02:06:40-08:00",
+  "kind": "issue",
+  "labels": [],
+  "milestone": null,
+  "number": 360,
+  "state": "open",
+  "title": "A refresh marker left by the old Ctrl-C bug may keep an intact recovery capture refused",
   "user": "cody"
  }
 ]

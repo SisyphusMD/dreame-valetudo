@@ -44,7 +44,7 @@ No tests: dependency pins and their generated files are checked by the existing 
 ## forgejo-actions, 2026-11-20T23:03:46-08:00
 
 <!-- ai-review -->
-**AI review** of `9c2f852fb1`: The PR updates the manylinux Docker image pin and digest. It correctly references the standing issue without closing it, and the 'No tests' justification is valid for a dependency bump.
+**AI review** of `574b6b6160`: Straightforward Renovate patch bump of the manylinux_2_28 Docker image (tag and digest updated together, renovate annotation preserved, linked to standing issue #294). No issues found.
 
 No findings.
 

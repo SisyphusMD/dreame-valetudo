@@ -81,3 +81,7 @@ Status 2026-11-28 (evening), X40 on the Mac Studio, rc.54 from the Homebrew rc t
 Next, when Cody resumes: PR #349 (bench doc refresh) needs its CI fixed and merging, then the branches `fix/345-payload-config-migration` and `docs/346-bench-plan-refresh` deleted; the two re-runs above; the D10S bench robot and Upstairs D10S campaigns; then stable 0.3.0.
 
 Parked at Cody's request. The Studio keeps the workspace (`~/dreame-valetudo`, including tonight's backups) so the campaign can resume there.
+
+## cody, 2026-11-29T18:30:53-08:00
+
+Status 2026-11-29 ~18:25 PT, PR #349 (bench doc refresh): ready to merge at head b8ce7c2, all 19 CI statuses green, and the AI review has no open findings. The body now says Refs #346, because the campaigns stay open here. The ctrl-c-recon operator text in bench.py and the doc row now name the interrupt point for each recon path: during the 'Pulling <name>.bin (n of N)' line when recon pulls the recovery backup, and at the first [y/N] question when it skips the pull for firmware-write history. They also warn that an abandoned pull leaves the capture distrusted. The old 'while recon waits for FEL' advice never reached recorded state. Pinned by a new test in test_bench.py. Reviews surfaced two recon follow-ups: #357 (a Ctrl-C during the pull leaves the refresh marker set) and #358 (usb-drop-recon expects a marker that recon clears). Both affect those scenarios in the coming campaigns. Next: the planner merges #349; then the D10S campaigns as planned above.
