@@ -175,9 +175,17 @@ SCENARIOS: tuple[Scenario, ...] = (
         "ctrl-c-recon", "H1", "resume safely after recon interruption", True,
         operator=(
             "Enter FEL normally and let it run.",
-            ("At the FIRST [y/N] question, press Ctrl-C instead of answering — that is safely "
-             "before the recon completion marker is written, which this scenario requires."),
-            "Then reconnect, re-enter FEL, and let the retry finish.",
+            ("If recon pulls the recovery backup (a robot with no firmware-write history), press "
+             "Ctrl-C while a 'Pulling <name>.bin (n of N)' line is up: the new capture is still "
+             "staging, but the refresh marker is already set. Its first [y/N] question comes only "
+             "after the archive is published, which fails this scenario."),
+            ("If recon says it is skipping the recovery pull (firmware-write history), press "
+             "Ctrl-C at the FIRST [y/N] question instead of answering — that is safely before the "
+             "recon completion marker is written, which this scenario requires."),
+            ("Then reconnect, re-enter FEL, and let the retry finish. Do not abandon it: until a "
+             "recon finishes a pull, the refresh marker distrusts the robot's recovery capture, "
+             "even an older complete one. Stock restore refuses it, and root warns that the "
+             "backup's files are missing and asks before flashing without one."),
         ),
     ),
     Scenario(
