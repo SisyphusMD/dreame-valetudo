@@ -10,6 +10,7 @@ import json
 import re
 import sys
 import tarfile
+from collections.abc import Callable
 from dataclasses import replace
 from pathlib import Path
 
@@ -24,6 +25,7 @@ from dreame_valetudo.fastboot import Fastboot, Transport
 from dreame_valetudo.models import impl_class_for_model
 from dreame_valetudo.phases.root import root as production_root
 from dreame_valetudo.run import RecordingRunner, Result, RunError
+from dreame_valetudo.workspace import Robot
 
 # A model the fixture model spec (x40-ultra) does not map to, so a pin taken from the workspace
 # instead of the robot is visibly wrong.
@@ -2690,34 +2692,113 @@ def test_ctrl_c_recon_fails_if_the_interrupted_attempt_publishes_state(
         )
 
 
-def test_ctrl_c_recon_allows_partial_files_only_when_generation_is_invalidated(
+_RECORDED_CONFIG = "1234abcd" + "0" * 24
+_RERECORDED_CONFIG = "1234abcd" + "f" * 24
+
+
+@pytest.mark.parametrize(("replacement", "complete", "accepted"), [
+    (_RERECORDED_CONFIG, False, True),
+    (_RERECORDED_CONFIG, True, False),
+    ("abcd1234" + "f" * 24, False, False),
+    ("truncated", False, False),
+])
+def test_ctrl_c_recon_accepts_a_completion_cleared_by_a_re_recorded_config(
+    make_ctx: CtxFactory, monkeypatch: pytest.MonkeyPatch,
+    replacement: str, complete: bool, accepted: bool,
+) -> None:
+    """Re-recording the config for a new payload clears the completion marker before the pull, so
+    an interrupt there legitimately leaves it cleared. A completion written instead, another
+    robot's value or an unreadable value still fails."""
+    ctx = make_ctx(robot_name="bench", asks=[""], confirms=[True])
+    robot = ctx.need_robot()
+    robot.recon_dir.mkdir(parents=True)
+    (robot.recon_dir / "config.txt").write_text(f"config: {_RECORDED_CONFIG}\n")
+    robot.state_set("recon", "backup=missing")
+    calls = 0
+
+    def rerecord_then_retry(inner: object, **_kwargs: object) -> None:
+        nonlocal calls
+        calls += 1
+        selected = inner.need_robot()  # type: ignore[attr-defined]
+        if calls == 1:
+            (selected.recon_dir / "config.txt").write_text(f"config: {replacement}\n")
+            selected.state_clear("recon")
+            if complete:
+                selected.state_set("recon", "backup=obtained")
+            raise KeyboardInterrupt
+        selected.state_set("recon", "backup=obtained")
+        (selected.recon_dir / B.PROVENANCE_FILE).write_text("{}")
+
+    monkeypatch.setattr(B, "recon", rerecord_then_retry)
+    monkeypatch.setattr(B, "recovery_backup_valid", lambda _path: True)
+    monkeypatch.setattr(B, "_recovery_provenance_valid", lambda _robot: True)
+
+    if not accepted:
+        with pytest.raises(Die, match="state changed during the interrupted run"):
+            B._perform(B._scenario("ctrl-c-recon"), ctx, _noop_auto)
+        assert calls == 1
+    else:
+        assert B._perform(B._scenario("ctrl-c-recon"), ctx, _noop_auto)["retry_completed"] is True
+        assert calls == 2
+
+
+def test_ctrl_c_recon_before_any_robot_is_recorded_has_no_capture_to_check(
     make_ctx: CtxFactory, monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    ctx = make_ctx(robot_name="bench", asks=[""], confirms=[True])
-    calls = 0
-    ready = False
+    ctx = make_ctx(asks=[""])
+    assert ctx.robot is None
+    calls: list[int] = []
 
-    def interrupted_read_then_retry(inner: object, **_kwargs: object) -> None:
-        nonlocal calls, ready
-        calls += 1
+    def interrupt_then_return(_inner: object, **_kwargs: object) -> None:
+        calls.append(1)
+        if len(calls) == 1:
+            raise KeyboardInterrupt
+
+    monkeypatch.setattr(B, "recon", interrupt_then_return)
+    assert B._perform(B._scenario("ctrl-c-recon"), ctx, _noop_auto)["interrupt_observed"] is True
+    assert len(calls) == 2
+
+
+def test_ctrl_c_recon_reads_an_unreadable_config_as_unrecorded(make_ctx: CtxFactory) -> None:
+    robot = make_ctx(robot_name="bench").need_robot()
+    (robot.recon_dir / "config.txt").mkdir(parents=True)
+    assert B._recorded_config(robot) is None
+    (robot.recon_dir / "config.txt").rmdir()
+    (robot.recon_dir / "config.txt").write_bytes(b"\xff\xfe")
+    assert B._recorded_config(robot) is None
+    assert B._recorded_config(None) is None
+
+
+def _left_marker_and_partial_slice(robot: Robot) -> None:
+    (robot.recon_dir / B.RECOVERY_REFRESH_FILE).write_text("incomplete")
+    (robot.recon_dir / f"{B.RECOVERY_DUMP_NAMES[0]}.bin").write_bytes(b"partial")
+
+
+def _left_recovery_staging(robot: Robot) -> None:
+    (robot.recon_dir / B.RECOVERY_STAGING_DIR).mkdir()
+
+
+@pytest.mark.parametrize(("leftover", "message"), [
+    (_left_marker_and_partial_slice, "recovery capture on disk changed"),
+    (_left_recovery_staging, "staging was left behind"),
+])
+def test_ctrl_c_recon_rejects_an_interrupted_pull_that_leaves_anything_behind(
+    make_ctx: CtxFactory, monkeypatch: pytest.MonkeyPatch,
+    leftover: Callable[[Robot], None], message: str,
+) -> None:
+    """A Ctrl-C during the pull must leave what a failed pull leaves. A refresh marker left set
+    would make root and restore refuse the older capture, and the retry would hide it."""
+    ctx = make_ctx(robot_name="bench")
+
+    def interrupted_read(inner: object, **_kwargs: object) -> None:
         robot = inner.need_robot()  # type: ignore[attr-defined]
         robot.recon_dir.mkdir(parents=True, exist_ok=True)
-        if calls == 1:
-            (robot.recon_dir / B.RECOVERY_REFRESH_FILE).write_text("incomplete")
-            (robot.recon_dir / f"{B.RECOVERY_DUMP_NAMES[0]}.bin").write_bytes(b"partial")
-            raise KeyboardInterrupt
-        robot.state_set("recon", "backup=obtained")
-        (robot.recon_dir / B.RECOVERY_REFRESH_FILE).unlink()
-        (robot.recon_dir / B.PROVENANCE_FILE).write_text("{}")
-        ready = True
+        leftover(robot)
+        raise KeyboardInterrupt
 
-    monkeypatch.setattr(B, "recon", interrupted_read_then_retry)
-    monkeypatch.setattr(B, "recovery_backup_valid", lambda _path: ready)
-    monkeypatch.setattr(B, "_recovery_provenance_valid", lambda _robot: ready)
-    assert B.bench(
-        ctx, ["run", "ctrl-c-recon", "--campaign", "rc"], auto_fn=_noop_auto,
-    ) == 0
-    assert calls == 2
+    monkeypatch.setattr(B, "recon", interrupted_read)
+    with pytest.raises(Die, match=message):
+        B.bench(ctx, ["run", "ctrl-c-recon", "--campaign", "rc"], auto_fn=_noop_auto)
 
 
 def test_a_safe_stop_scenario_that_returns_normally_is_not_a_pass(
@@ -3315,16 +3396,14 @@ def test_usb_drop_scenario_proves_rejection_then_a_successful_retry(
         robot = inner.need_robot()  # type: ignore[attr-defined]
         robot.recon_dir.mkdir(parents=True, exist_ok=True)
         if calls == 1:
-            robot.state_set("recon", "backup=missing")
-            (robot.recon_dir / B.RECOVERY_REFRESH_FILE).write_text("incomplete")
+            robot.state_set("recon", "backup=obtained")
         else:
             robot.state_set("recon", "backup=obtained")
-            (robot.recon_dir / B.RECOVERY_REFRESH_FILE).unlink()
             (robot.recon_dir / B.PROVENANCE_FILE).write_text("{}")
 
     monkeypatch.setattr(B, "recon", two_runs)
-    # A prior good generation remains on disk during the interrupted refresh. The refresh marker,
-    # not deletion of that disaster-recovery copy, is what makes the partial generation untrusted.
+    # A prior good generation remains on disk and trusted after the dropped read: recon discards the
+    # staged capture, clears its refresh marker and records backup=obtained, as after any failed pull.
     monkeypatch.setattr(B, "recovery_backup_valid", lambda _path: True)
     monkeypatch.setattr(B, "_recovery_provenance_valid", lambda _robot: True)
     assert B.bench(
@@ -3332,8 +3411,142 @@ def test_usb_drop_scenario_proves_rejection_then_a_successful_retry(
     ) == 0
     assert calls == 2
     evidence = _report(ctx)["results"][0]["evidence"]  # type: ignore[index]
-    assert evidence["interrupted_capture_rejected"] is True
+    assert evidence["dropped_capture_discarded"] is True
+    assert evidence["older_capture_kept"] is True
     assert evidence["retry_completed"] is True
+
+
+def _usb_drop_first_run(
+    monkeypatch: pytest.MonkeyPatch, first: Callable[[Robot], None],
+) -> list[int]:
+    """Stub recon: `first` shapes what the dropped read leaves; the retry then publishes."""
+    calls: list[int] = []
+
+    def runs(inner: object, **_kwargs: object) -> None:
+        calls.append(1)
+        robot = inner.need_robot()  # type: ignore[attr-defined]
+        robot.recon_dir.mkdir(parents=True, exist_ok=True)
+        if len(calls) == 1:
+            first(robot)
+        else:
+            robot.state_set("recon", "backup=obtained")
+            (robot.recon_dir / B.PROVENANCE_FILE).write_text("{}")
+
+    monkeypatch.setattr(B, "recon", runs)
+    return calls
+
+
+def test_usb_drop_without_an_older_capture_expects_no_backup(
+    make_ctx: CtxFactory, monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    ctx = make_ctx(robot_name="bench", asks=[""], confirms=[True])
+    calls = _usb_drop_first_run(
+        monkeypatch, lambda robot: robot.state_set("recon", "backup=missing"),
+    )
+    monkeypatch.setattr(B, "recovery_backup_valid", lambda _path: len(calls) == 2)
+    monkeypatch.setattr(B, "_recovery_provenance_valid", lambda _robot: True)
+
+    assert B.bench(
+        ctx, ["run", "usb-drop-recon", "--campaign", "rc"], auto_fn=_noop_auto,
+    ) == 0
+    assert len(calls) == 2
+    evidence = _report(ctx)["results"][0]["evidence"]  # type: ignore[index]
+    assert evidence["older_capture_kept"] is False
+
+
+def _published_new_generation(robot: Robot) -> None:
+    robot.state_set("recon", "backup=obtained")
+    (robot.recon_dir / B.RECOVERY_BACKUP_ZIP).write_bytes(b"a completed re-pull")
+    (robot.recon_dir / B.PROVENANCE_FILE).write_text("{}")
+
+
+def _left_the_refresh_marker(robot: Robot) -> None:
+    robot.state_set("recon", "backup=missing")
+    (robot.recon_dir / B.RECOVERY_REFRESH_FILE).write_text("incomplete")
+
+
+def _left_staging(robot: Robot) -> None:
+    robot.state_set("recon", "backup=obtained")
+    (robot.recon_dir / B.RECOVERY_STAGING_DIR).mkdir()
+
+
+def _distrusted_the_older_capture(robot: Robot) -> None:
+    robot.state_set("recon", "backup=missing")
+
+
+def test_usb_drop_fails_when_the_retry_only_keeps_the_older_capture(
+    make_ctx: CtxFactory, monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """backup=obtained also describes a kept older capture, so a retry whose pull failed again
+    must not count as a completed retry."""
+    ctx = make_ctx(robot_name="bench", asks=[""], confirms=[True])
+    robot = ctx.need_robot()
+    robot.recon_dir.mkdir(parents=True)
+    (robot.recon_dir / B.PROVENANCE_FILE).write_text("{\"older\": true}")
+    calls: list[int] = []
+
+    def both_fail(inner: object, **_kwargs: object) -> None:
+        calls.append(1)
+        inner.need_robot().state_set("recon", "backup=obtained")  # type: ignore[attr-defined]
+
+    monkeypatch.setattr(B, "recon", both_fail)
+    monkeypatch.setattr(B, "recovery_backup_valid", lambda _path: True)
+    monkeypatch.setattr(B, "_recovery_provenance_valid", lambda _robot: True)
+
+    with pytest.raises(Die, match="retry did not publish a new recovery capture"):
+        B.bench(ctx, ["run", "usb-drop-recon", "--campaign", "rc"], auto_fn=_noop_auto)
+    assert len(calls) == 2
+
+
+def test_usb_drop_accepts_a_retry_that_republishes_identical_provenance(
+    make_ctx: CtxFactory, monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Re-reading an unchanged flash reproduces the provenance byte for byte; the retry still
+    published it, so it counts."""
+    ctx = make_ctx(robot_name="bench", asks=[""], confirms=[True])
+    robot = ctx.need_robot()
+    robot.recon_dir.mkdir(parents=True)
+    provenance = robot.recon_dir / B.PROVENANCE_FILE
+    provenance.write_text("{}")
+    calls: list[int] = []
+
+    def fail_then_republish(inner: object, **_kwargs: object) -> None:
+        calls.append(1)
+        inner.need_robot().state_set("recon", "backup=obtained")  # type: ignore[attr-defined]
+        if len(calls) == 2:
+            fresh = provenance.with_name("provenance.tmp")
+            fresh.write_text("{}")
+            fresh.replace(provenance)
+
+    monkeypatch.setattr(B, "recon", fail_then_republish)
+    monkeypatch.setattr(B, "recovery_backup_valid", lambda _path: True)
+    monkeypatch.setattr(B, "_recovery_provenance_valid", lambda _robot: True)
+
+    assert B.bench(
+        ctx, ["run", "usb-drop-recon", "--campaign", "rc"], auto_fn=_noop_auto,
+    ) == 0
+    assert len(calls) == 2
+
+
+@pytest.mark.parametrize(("first", "message"), [
+    (_published_new_generation, "published recovery archive or provenance changed"),
+    (_left_the_refresh_marker, "recovery capture on disk changed"),
+    (_left_staging, "staging was left behind"),
+    (_distrusted_the_older_capture, "recorded backup=missing where a failed pull gives obtained"),
+])
+def test_usb_drop_fails_unless_recon_leaves_the_failed_pull_state(
+    make_ctx: CtxFactory, monkeypatch: pytest.MonkeyPatch,
+    first: Callable[[Robot], None], message: str,
+) -> None:
+    """A read that completed, or one that left anything but recon's failed-pull state, fails."""
+    ctx = make_ctx(robot_name="bench", asks=[""], confirms=[True])
+    calls = _usb_drop_first_run(monkeypatch, first)
+    monkeypatch.setattr(B, "recovery_backup_valid", lambda _path: True)
+    monkeypatch.setattr(B, "_recovery_provenance_valid", lambda _robot: True)
+
+    with pytest.raises(Die, match=message):
+        B.bench(ctx, ["run", "usb-drop-recon", "--campaign", "rc"], auto_fn=_noop_auto)
+    assert len(calls) == 1
 
 
 def test_usb_drop_cannot_pass_without_confirming_the_physical_disconnect(
@@ -3348,11 +3561,9 @@ def test_usb_drop_cannot_pass_without_confirming_the_physical_disconnect(
         robot = inner.need_robot()  # type: ignore[attr-defined]
         robot.recon_dir.mkdir(parents=True, exist_ok=True)
         if calls == 1:
-            robot.state_set("recon", "backup=missing")
-            (robot.recon_dir / B.RECOVERY_REFRESH_FILE).write_text("incomplete")
+            robot.state_set("recon", "backup=obtained")
         else:
             robot.state_set("recon", "backup=obtained")
-            (robot.recon_dir / B.RECOVERY_REFRESH_FILE).unlink()
             (robot.recon_dir / B.PROVENANCE_FILE).write_text("{}")
 
     monkeypatch.setattr(B, "recon", interrupted_then_complete)
@@ -4276,7 +4487,6 @@ def test_ctrl_c_recon_guidance_names_the_interrupt_point_for_both_recon_paths() 
         assert "Pulling <name>.bin (n of N)" in text
         assert "firmware-write history" in text
         assert "first [y/N] question" in text.replace("FIRST", "first")
-        assert "stock restore refuses it" in text.lower()
         assert "waits for FEL" not in text
 
 
@@ -6594,7 +6804,7 @@ def test_perform_names_interruption_update_and_cached_install_failures(
     ctx = make_ctx(robot_name="bench")
     monkeypatch.setattr(B, "_snapshot", lambda *_args, **_kwargs: _snapshot_with())
     monkeypatch.setattr(B, "recon", lambda *_args, **_kwargs: None)
-    with pytest.raises(Die, match="interrupted recovery generation was not rejected"):
+    with pytest.raises(Die, match="recorded backup=None where a failed pull gives obtained"):
         B._perform(B._scenario("usb-drop-recon"), ctx, _noop_auto)
     with pytest.raises(Die, match=r"completed without the required Ctrl\+C"):
         B._perform(B._scenario("ctrl-c-recon"), ctx, _noop_auto)
