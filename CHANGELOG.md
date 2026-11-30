@@ -6,6 +6,8 @@ to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+- A Ctrl-C during recon's recovery pull now leaves the older capture trusted, as a failed pull does; one during the final renames still marks the capture incomplete, and a later failed pull no longer clears that mark (#357).
+- The `usb-drop-recon` bench scenario now expects recon's failed-pull state (older capture kept and trusted, nothing new published) instead of the refresh marker (#358).
 - The vendored release scripts are executable again, matching the standard (project-rules#159; #344).
 - Recon recognizes a robot recorded under the old dustbuilder payload, whose config value differs from Dustfab's after the first bytes, and re-records it instead of refusing it as a different robot. The old value is kept in `recon/config-history.txt`, the payload that reported each value is recorded so a differing value under the same payload still stops, and re-recording clears the completed-recon and staged-image markers so the image is rebuilt (#345).
 - HARDWARE-TESTING.md matches the current bench runner: homebrew-rc campaign example, generated bench keys, the exact operator steps for `fel-not-entered`, `ctrl-c-recon` (on a robot that pulls the recovery backup, interrupt during the pull rather than at the first question), `ssh-wrong-key` and `rekey-wrong-serial`, and the failure table is one table again (#346).

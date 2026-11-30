@@ -7,6 +7,7 @@ disaster-recovery backup.
 
 from __future__ import annotations
 
+import contextlib
 import os
 import re
 import shutil
@@ -19,7 +20,12 @@ from ..fel import print_fel_entry, wait_for_fel
 from ..hazards import requires_positive_model_verification
 from ..migrate import decrypt_recovery_backup
 from ..models import SUPPORTED_MODELS, ModelSpec, load_model_spec
-from ..recovery import begin_recovery_refresh, finish_recovery_refresh, write_recovery_provenance
+from ..recovery import (
+    RECOVERY_REFRESH_FILE,
+    begin_recovery_refresh,
+    finish_recovery_refresh,
+    write_recovery_provenance,
+)
 from ..session import records_step
 from ..util import parse_config, parse_getvar, same_robot_config, sha256_of
 from ..workspace import (
@@ -34,6 +40,11 @@ from ..workspace import (
 )
 from .doctor import _sunxi_ready, check_fastboot_client, doctor
 from .fetch import fetch_stage1, stage1_ready
+
+
+class _InterruptedBeforePublish(KeyboardInterrupt):
+    """A Ctrl-C that landed before any publish rename began, so the replacement never left staging."""
+
 
 # Fastboot identity vars beyond config, kept with the robot's records for diagnosis. The tool always
 # reads these itself — the user never runs fastboot.
@@ -404,6 +415,10 @@ def recon(ctx: Context, *, force: bool = False, recovery_backup: bool = True,
             ctx.console.say("Pulling ~1.2GB flash disaster-recovery backup (slow; skip with "
                             "--no-recovery-backup)...")
             pulled: bool | None = None
+            # A marker already present means an earlier refresh stopped after it began renaming,
+            # so the capture on disk may be a mixed generation. Only a marker this run wrote may be
+            # cleared when this run's replacement never leaves staging.
+            stale_refresh = (robot.recon_dir / RECOVERY_REFRESH_FILE).exists()
             try:
                 begin_recovery_refresh(robot.recon_dir)
             except OSError as exc:
@@ -411,7 +426,16 @@ def recon(ctx: Context, *, force: bool = False, recovery_backup: bool = True,
                 ctx.console.warn("Could not record the recovery-capture refresh safely, so no "
                                  f"existing capture was touched ({exc}).")
             else:
-                pulled = _pull_recovery_backup(ctx, robot)
+                try:
+                    pulled = _pull_recovery_backup(ctx, robot)
+                except _InterruptedBeforePublish:
+                    # Nothing was published, so leave the state a failed pull leaves. A failure to
+                    # clear keeps the capture untrusted, which is safe, and must not mask the Ctrl-C.
+                    shutil.rmtree(robot.recon_dir / RECOVERY_STAGING_DIR, ignore_errors=True)
+                    if not stale_refresh:
+                        with contextlib.suppress(OSError):
+                            finish_recovery_refresh(robot.recon_dir)
+                    raise
             if pulled is True:
                 backup_state = "obtained"
                 # Decrypt the fresh sealed dumps now (a re-run captures new ones after launch
@@ -469,12 +493,18 @@ def recon(ctx: Context, *, force: bool = False, recovery_backup: bool = True,
                 # on disk is untouched. Clear the refresh marker to say so: leaving it set would
                 # condemn a complete, previously proven un-brick copy, and root/restore would then
                 # refuse the very capture that survived — exactly when restore is most needed.
-                finish_recovery_refresh(robot.recon_dir)
-                if recovery_backup_valid(robot.recon_dir):
+                if not stale_refresh:
+                    finish_recovery_refresh(robot.recon_dir)
+                if not stale_refresh and recovery_backup_valid(robot.recon_dir):
                     backup_state = "obtained"
                     ctx.console.warn("Recovery backup pull errored, so the capture was not "
                                      "refreshed. The existing recovery backup is intact and still "
                                      "usable for stock restore.")
+                elif stale_refresh:
+                    backup_state = "missing"
+                    ctx.console.warn("Recovery backup pull errored, and an earlier refresh did not "
+                                     "finish publishing, so the capture on disk stays untrusted. "
+                                     "Re-run recon before attempting stock restore.")
                 else:
                     backup_state = "missing"
                     ctx.console.warn("Recovery backup pull errored — not fatal for rooting, but no "
@@ -528,14 +558,20 @@ def _pull_recovery_backup_unprotected(ctx: Context, robot: Robot) -> bool:
     same-filesystem rename per artifact and removes that whole class of accident."""
     rd = robot.recon_dir
     staging = rd / RECOVERY_STAGING_DIR
-    shutil.rmtree(staging, ignore_errors=True)
     try:
+        shutil.rmtree(staging, ignore_errors=True)
         staging.mkdir(parents=True)
     except OSError as exc:
         ctx.console.warn(f"Could not stage the recovery capture, so nothing was touched ({exc}).")
         return False
+    except KeyboardInterrupt as exc:
+        raise _InterruptedBeforePublish from exc
     try:
-        if not _capture_recovery_into(ctx, staging):
+        try:
+            captured = _capture_recovery_into(ctx, staging)
+        except KeyboardInterrupt as exc:
+            raise _InterruptedBeforePublish from exc
+        if not captured:
             return False
         if not _publish_recovery_capture(staging, rd):
             return False
@@ -588,7 +624,8 @@ def _publish_recovery_capture(staging: Path, recon_dir: Path) -> bool:
     any rename and the recon directory is fsynced after them all, so a power loss just after
     publish cannot leave the only un-brick copy as unflushed cache while the state markers already
     report it present. Same-filesystem renames, so each artifact is replaced whole or not at all; a
-    crash partway leaves the refresh marker set, which already flags the capture as untrusted.
+    crash or Ctrl-C partway leaves the refresh marker set, which already flags the capture as
+    untrusted. A Ctrl-C during the flushes, before any rename, raises _InterruptedBeforePublish.
 
     Returns False, having touched nothing, when a staged artifact cannot be flushed before any
     rename (a full disk surfacing at writeback, an I/O error): the previous capture is still whole,
@@ -605,6 +642,8 @@ def _publish_recovery_capture(staging: Path, recon_dir: Path) -> bool:
                 os.close(fd)
     except OSError:
         return False
+    except KeyboardInterrupt as exc:
+        raise _InterruptedBeforePublish from exc
     for name in published:
         (staging / name).replace(recon_dir / name)
     dir_fd = os.open(recon_dir, os.O_RDONLY)

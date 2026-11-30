@@ -1079,6 +1079,200 @@ def test_a_failed_repull_leaves_the_surviving_capture_usable_by_the_restore_gate
     )
 
 
+def _repull_responder(
+    on_get_staged: Callable[[tuple[str, ...], int], Result],
+) -> Callable[[tuple[str, ...]], Result]:
+    """A re-pull responder whose get_staged calls go to `on_get_staged(argv, call_number)`."""
+    calls = itertools.count(1)
+
+    def responder(argv: tuple[str, ...]) -> Result:
+        joined = " ".join(str(a) for a in argv)
+        if "get_staged" in joined:
+            return on_get_staged(argv, next(calls))
+        if "getvar config" in joined:
+            return Result(argv, 0, f"OKAY {CFG}", "")
+        return Result(argv, 0, "OKAY", "")
+
+    return responder
+
+
+def _published_capture(robot: Robot) -> dict[str, bytes]:
+    names = (*(f"{name}.bin" for name in RECOVERY_DUMP_NAMES), RECOVERY_BACKUP_ZIP, PROVENANCE_FILE)
+    return {name: (robot.recon_dir / name).read_bytes() for name in names}
+
+
+def test_a_usb_drop_mid_pull_keeps_and_trusts_the_older_capture(make_ctx: CtxFactory) -> None:
+    """A dropped cable fails a get_staged call partway through the pull. Recon finishes normally:
+    staging is discarded, no new generation is published, the refresh marker is cleared and the
+    older capture stays trusted (backup=obtained)."""
+    ctx = make_ctx(model="x40-ultra", responder=_sampling_responder(blob=b"\x00" * 1024))
+    stage_dist(ctx)
+    recon(ctx, recovery_backup=True)
+    robot = ctx.need_robot()
+    before = _published_capture(robot)
+
+    def dropped(argv: tuple[str, ...], call: int) -> Result:
+        if call == 1:
+            Path(str(argv[-1])).write_bytes(b"\xff" * 1024)
+            return Result(argv, 0, "OKAY uploaded 1024 bytes", "")
+        Path(str(argv[-1])).write_bytes(b"\xff" * 16)
+        return Result(argv, 1, "", "ERROR: device disconnected")
+
+    ctx.runner.responder = _repull_responder(dropped)  # type: ignore[attr-defined]
+    recon(ctx, recovery_backup=True, force=True)
+
+    assert _published_capture(robot) == before
+    assert not (robot.recon_dir / RECOVERY_STAGING_DIR).exists()
+    assert not (robot.recon_dir / RECOVERY_REFRESH_FILE).exists()
+    assert "backup=obtained" in (robot.state_get("recon") or "")
+    assert recovery_backup_valid(robot.recon_dir)
+
+
+def test_a_usb_drop_mid_pull_without_an_older_capture_records_no_backup(
+    make_ctx: CtxFactory,
+) -> None:
+    ctx = make_ctx(model="x40-ultra", responder=config_responder())
+    stage_dist(ctx)
+    recon(ctx, recovery_backup=False)
+    robot = ctx.need_robot()
+
+    def dropped(argv: tuple[str, ...], _call: int) -> Result:
+        Path(str(argv[-1])).write_bytes(b"\xff" * 16)
+        return Result(argv, 1, "", "ERROR: device disconnected")
+
+    ctx.runner.responder = _repull_responder(dropped)  # type: ignore[attr-defined]
+    recon(ctx, recovery_backup=True, force=True)
+
+    assert not (robot.recon_dir / RECOVERY_STAGING_DIR).exists()
+    assert not (robot.recon_dir / RECOVERY_REFRESH_FILE).exists()
+    assert not (robot.recon_dir / RECOVERY_BACKUP_ZIP).exists()
+    assert "backup=missing" in (robot.state_get("recon") or "")
+
+
+def test_ctrl_c_during_the_recovery_pull_leaves_the_state_of_a_failed_pull(
+    make_ctx: CtxFactory,
+) -> None:
+    """The replacement never left staging, so the refresh marker comes back off, as after a failed
+    pull. Left set, root and restore would refuse the intact older capture."""
+    ctx = make_ctx(model="x40-ultra", responder=_sampling_responder(blob=b"\x00" * 1024))
+    stage_dist(ctx)
+    recon(ctx, recovery_backup=True)
+    robot = ctx.need_robot()
+    before = _published_capture(robot)
+    recon_marker = robot.state_get("recon")
+
+    def interrupted(argv: tuple[str, ...], call: int) -> Result:
+        Path(str(argv[-1])).write_bytes(b"\xff" * 16)
+        if call == 2:
+            raise KeyboardInterrupt
+        return Result(argv, 0, "OKAY uploaded 16 bytes", "")
+
+    ctx.runner.responder = _repull_responder(interrupted)  # type: ignore[attr-defined]
+    with pytest.raises(KeyboardInterrupt):
+        recon(ctx, recovery_backup=True, force=True)
+
+    assert _published_capture(robot) == before
+    assert not (robot.recon_dir / RECOVERY_STAGING_DIR).exists()
+    assert not (robot.recon_dir / RECOVERY_REFRESH_FILE).exists()
+    assert recovery_backup_valid(robot.recon_dir)
+    assert robot.state_get("recon") == recon_marker
+
+
+def test_ctrl_c_while_staging_is_prepared_clears_the_refresh_marker(
+    make_ctx: CtxFactory, monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """The marker is already set while staging is cleared and created, before any capture, and
+    the cleanup that normally removes staging is not yet in place."""
+    ctx = make_ctx(model="x40-ultra", responder=_sampling_responder(blob=b"\x00" * 1024))
+    stage_dist(ctx)
+    recon(ctx, recovery_backup=True)
+    robot = ctx.need_robot()
+    before = _published_capture(robot)
+    staging = robot.recon_dir / RECOVERY_STAGING_DIR
+    real_mkdir = Path.mkdir
+
+    def interrupt_staging(path: Path, *args: object, **kwargs: object) -> None:
+        real_mkdir(path, *args, **kwargs)  # type: ignore[arg-type]
+        if path == staging:
+            raise KeyboardInterrupt
+
+    with monkeypatch.context() as patch:
+        patch.setattr(Path, "mkdir", interrupt_staging)
+        with pytest.raises(KeyboardInterrupt):
+            recon(ctx, recovery_backup=True, force=True)
+
+    assert _published_capture(robot) == before
+    assert not (robot.recon_dir / RECOVERY_REFRESH_FILE).exists()
+    assert not staging.exists()
+
+
+def test_ctrl_c_during_the_pre_rename_flush_is_reported_as_unpublished(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    staging = tmp_path / "staging"
+    recon_dir = tmp_path / "recon"
+    staging.mkdir()
+    recon_dir.mkdir()
+    artifacts = (*(f"{name}.bin" for name in RECOVERY_DUMP_NAMES), RECOVERY_BACKUP_ZIP)
+    for name in artifacts:
+        (staging / name).write_bytes(b"replacement")
+    renamed: list[Path] = []
+
+    def interrupt(_fd: int) -> None:
+        raise KeyboardInterrupt
+
+    monkeypatch.setattr(recon_module.os, "fsync", interrupt)
+    monkeypatch.setattr(Path, "replace", lambda self, _dst: renamed.append(self))
+
+    with pytest.raises(KeyboardInterrupt) as raised:
+        recon_module._publish_recovery_capture(staging, recon_dir)
+    assert isinstance(raised.value, recon_module._InterruptedBeforePublish)
+    assert renamed == []
+
+
+def test_ctrl_c_inside_the_publish_renames_keeps_the_mixed_generation_untrusted(
+    make_ctx: CtxFactory, monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Once renaming starts the capture on disk may mix two generations, so the marker stays, and
+    a later pull that fails or is interrupted before publishing must not clear it either."""
+    ctx = make_ctx(model="x40-ultra", responder=_sampling_responder(blob=b"\x00" * 1024))
+    stage_dist(ctx)
+    recon(ctx, recovery_backup=True)
+    robot = ctx.need_robot()
+    ctx.runner.responder = _sampling_responder(blob=b"\x01" * 1024)  # type: ignore[attr-defined]
+    real_replace = Path.replace
+    renames = itertools.count(1)
+
+    def interrupted_replace(self: Path, target: Path) -> Path:
+        if next(renames) == 2:
+            raise KeyboardInterrupt
+        return real_replace(self, target)
+
+    with monkeypatch.context() as patch:
+        patch.setattr(Path, "replace", interrupted_replace)
+        with pytest.raises(KeyboardInterrupt) as raised:
+            recon(ctx, recovery_backup=True, force=True)
+    assert not isinstance(raised.value, recon_module._InterruptedBeforePublish)
+    assert (robot.recon_dir / RECOVERY_REFRESH_FILE).exists()
+    assert not (robot.recon_dir / RECOVERY_STAGING_DIR).exists()
+
+    def dropped(argv: tuple[str, ...], _call: int) -> Result:
+        return Result(argv, 1, "", "ERROR: device disconnected")
+
+    ctx.runner.responder = _repull_responder(dropped)  # type: ignore[attr-defined]
+    recon(ctx, recovery_backup=True, force=True)
+    assert (robot.recon_dir / RECOVERY_REFRESH_FILE).exists()
+    assert "backup=missing" in (robot.state_get("recon") or "")
+
+    def interrupted(_argv: tuple[str, ...], _call: int) -> Result:
+        raise KeyboardInterrupt
+
+    ctx.runner.responder = _repull_responder(interrupted)  # type: ignore[attr-defined]
+    with pytest.raises(KeyboardInterrupt):
+        recon(ctx, recovery_backup=True, force=True)
+    assert (robot.recon_dir / RECOVERY_REFRESH_FILE).exists()
+
+
 def test_publish_fsyncs_every_artifact_before_renaming_and_the_dir_after(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch,
 ) -> None:

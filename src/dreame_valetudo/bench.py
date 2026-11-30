@@ -69,6 +69,7 @@ from .ssh import (
 from .util import parse_config, same_robot_config
 from .workspace import (
     RECOVERY_BACKUP_ZIP,
+    RECOVERY_STAGING_DIR,
     Robot,
     recovery_backup_valid,
     robot_tag,
@@ -176,16 +177,12 @@ SCENARIOS: tuple[Scenario, ...] = (
         operator=(
             "Enter FEL normally and let it run.",
             ("If recon pulls the recovery backup (a robot with no firmware-write history), press "
-             "Ctrl-C while a 'Pulling <name>.bin (n of N)' line is up: the new capture is still "
-             "staging, but the refresh marker is already set. Its first [y/N] question comes only "
-             "after the archive is published, which fails this scenario."),
+             "Ctrl-C while a 'Pulling <name>.bin (n of N)' line is up. Its first [y/N] question "
+             "comes only after the archive is published, which fails this scenario."),
             ("If recon says it is skipping the recovery pull (firmware-write history), press "
              "Ctrl-C at the FIRST [y/N] question instead of answering — that is safely before the "
              "recon completion marker is written, which this scenario requires."),
-            ("Then reconnect, re-enter FEL, and let the retry finish. Do not abandon it: until a "
-             "recon finishes a pull, the refresh marker distrusts the robot's recovery capture, "
-             "even an older complete one. Stock restore refuses it, and root warns that the "
-             "backup's files are missing and asks before flashing without one."),
+            "Then reconnect, re-enter FEL, and let the retry finish.",
         ),
     ),
     Scenario(
@@ -2591,6 +2588,34 @@ def _recon_interruption_failures(
     return failures
 
 
+def _recorded_config(robot: Robot | None) -> str | None:
+    if robot is None:
+        return None
+    try:
+        return parse_config((robot.recon_dir / "config.txt").read_text())
+    except (OSError, UnicodeDecodeError):
+        return None
+
+
+def _file_identity(path: Path) -> tuple[int, int] | None:
+    try:
+        stat = path.stat()
+    except OSError:
+        return None
+    return stat.st_ino, stat.st_mtime_ns
+
+
+def _failed_pull_failures(before: Snapshot, after: Snapshot, robot: Robot) -> list[str]:
+    """What separates recon's failed-pull state from anything else: the capture on disk untouched
+    (nothing published, no refresh marker left behind) and the staged copy discarded."""
+    failures: list[str] = []
+    if after.recovery_artifacts != before.recovery_artifacts:
+        failures.append("the recovery capture on disk changed during the interrupted pull")
+    if (robot.recon_dir / RECOVERY_STAGING_DIR).exists():
+        failures.append("the interrupted capture's staging was left behind")
+    return failures
+
+
 def _recon_bound_model(robot: Robot) -> str:
     """The model the COMPLETED recon authorized — the value root actually compares against."""
     marker = robot.state_get("recon") or ""
@@ -2630,34 +2655,68 @@ def _perform(scenario: Scenario, ctx: Context, auto_fn: AutoFn) -> dict[str, obj
                          f"{ctx.system}.")
         return {"entrypoint_version_verified": True, "entrypoint_help_verified": True}
     if scenario.key == "usb-drop-recon":
-        before_interrupt = _snapshot(ctx, hash_recovery=True)
+        before_interrupt = _snapshot(ctx, verify_recovery=True, hash_recovery=True)
         recon(ctx, force=True, recovery_backup=True, offer_update=True)
         robot = ctx.need_robot()
         interrupted = _snapshot(ctx, hash_recovery=True)
         failures = _recon_interruption_failures(
             before_interrupt, interrupted, allow_recon_invalidation=True,
         )
+        # A dropped read fails the pull, and recon then discards staging and keeps whatever capture
+        # was already on disk: identical bytes, the same trust, and no new generation.
+        failures += _failed_pull_failures(before_interrupt, interrupted, robot)
+        older_kept = bool(
+            before_interrupt.recovery_valid and not before_interrupt.recovery_refresh_pending
+        )
+        expected = "obtained" if older_kept else "missing"
+        recorded = _recon_backup_state(robot.state_get("recon"))
+        if recorded != expected:
+            failures.append(f"recon recorded backup={recorded} where a failed pull gives {expected}")
         if failures:
             raise Die("Bench check failed after USB loss: " + "; ".join(failures) + ".")
-        refresh = (robot.recon_dir / RECOVERY_REFRESH_FILE).is_file()
-        rejected = _recon_backup_state(robot.state_get("recon")) == "missing" and refresh
-        if not rejected:
-            raise Die("Bench check failed: the interrupted recovery generation was not rejected.")
         if ctx.interactive:
             ctx.console.ask("Reconnect USB and enter FEL again, then press Enter for the retry.")
+        provenance_before = _file_identity(robot.recon_dir / PROVENANCE_FILE)
         recon(ctx, force=True, recovery_backup=True, offer_update=True)
+        # backup=obtained also describes a kept older capture, so only a newly written provenance
+        # proves the retry's own pull completed. Its content can repeat byte for byte when the
+        # flash is re-read unchanged, so the file's identity is compared, not its digest.
+        retried = _snapshot(ctx, hash_recovery=True)
+        provenance_after = _file_identity(robot.recon_dir / PROVENANCE_FILE)
+        if (
+            retried.recovery_refresh_pending
+            or _recon_backup_state(robot.state_get("recon")) != "obtained"
+            or provenance_after is None
+            or provenance_after == provenance_before
+        ):
+            raise Die("Bench check failed: the retry did not publish a new recovery capture.")
         return {
-            "interrupted_capture_rejected": True,
-            "incomplete_generation_marker_observed": True,
+            "dropped_capture_discarded": True,
+            "older_capture_kept": older_kept,
             "retry_completed": True,
         }
     if scenario.key == "ctrl-c-recon":
         before_interrupt = _snapshot(ctx, hash_recovery=True)
+        config_before = _recorded_config(ctx.robot)
         try:
             recon(ctx, force=True, recovery_backup=True, offer_update=True)
         except KeyboardInterrupt:
             interrupted = _snapshot(ctx, hash_recovery=True)
-            failures = _recon_interruption_failures(before_interrupt, interrupted)
+            # Re-recording the config under a new payload clears the completion marker before the
+            # interrupt point. Only that clearing is accepted, never a new completion.
+            config_after = _recorded_config(ctx.robot)
+            rerecorded = (
+                config_before is not None
+                and config_after is not None
+                and config_after != config_before
+                and same_robot_config(config_after, config_before)
+                and "recon" not in interrupted.markers
+            )
+            failures = _recon_interruption_failures(
+                before_interrupt, interrupted, allow_recon_invalidation=rerecorded,
+            )
+            if ctx.robot is not None:
+                failures += _failed_pull_failures(before_interrupt, interrupted, ctx.robot)
             if failures:
                 raise Die(
                     "Bench check failed after Ctrl+C: " + "; ".join(failures) + "."
