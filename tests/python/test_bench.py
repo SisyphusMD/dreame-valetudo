@@ -4250,6 +4250,36 @@ def test_the_operator_surface_follows_the_usb_stack_set() -> None:
     assert B._surface(next(s for s in B.SCENARIOS if s.key == "rekey-over-ssh")) == "ap"
 
 
+def test_ctrl_c_recon_guidance_names_the_interrupt_point_for_both_recon_paths() -> None:
+    """Where the first safe interrupt falls depends on whether recon pulls the recovery backup.
+
+    With the pull, the first [y/N] question follows the archive's publication, so waiting for it
+    fails the scenario; the pull's progress line is the cue instead. Without it (firmware-write
+    history), that question still precedes the completion marker. Either point lands after recon
+    has bound the robot and recorded its config, so the retry must genuinely resume recorded
+    state, which interrupting while recon still waits for FEL would never test. The scenario is
+    not limited to unwritten robots, so a resumed campaign can reach it on either path and both
+    cues are needed.
+    """
+    scenario = next(s for s in B.SCENARIOS if s.key == "ctrl-c-recon")
+    guidance = " ".join(scenario.operator)
+    document = (Path(__file__).parents[2] / "docs" / "HARDWARE-TESTING.md").read_text()
+    row = next(
+        (line for line in document.splitlines() if line.startswith("| `ctrl-c-recon` |")), "",
+    )
+    assert row, "HARDWARE-TESTING.md has no ctrl-c-recon row"
+    phase = _phase_source()
+    assert "Pulling {dump.name} ({index} of {total_dumps}" in phase
+    assert "firmware-write history" in phase and "Skipping the recovery pull" in phase
+
+    for text in (guidance, row):
+        assert "Pulling <name>.bin (n of N)" in text
+        assert "firmware-write history" in text
+        assert "first [y/N] question" in text.replace("FIRST", "first")
+        assert "stock restore refuses it" in text.lower()
+        assert "waits for FEL" not in text
+
+
 def test_guidance_is_not_part_of_a_recorded_result_s_identity() -> None:
     """Correcting the wording of an instruction says nothing about a recorded result's validity.
 
