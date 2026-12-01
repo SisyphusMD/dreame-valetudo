@@ -6213,10 +6213,10 @@
   "closed_at": null,
   "comments": [
    {
-    "body": "<!-- ai-review -->\n**AI review** of `574b6b6160`: Straightforward Renovate patch bump of the manylinux_2_28 Docker image (tag and digest updated together, renovate annotation preserved, linked to standing issue #294). No issues found.\n\nNo findings.\n\nDisagree? Reply on this PR with your reasoning; the reviewer re-reads every reply.\n<!-- ai-review-state W10= -->",
+    "body": "<!-- ai-review -->\n**AI review** of `15ce35898d`: Clean Renovate patch bump of the manylinux_2_28 build image (tag + digest updated together, single line, references standing issue #294, valid No-tests justification). No issues found.\n\nNo findings.\n(The model's first answer was rejected (the model's answer was cut off at 40000 output tokens); this is its second, with any finding the first had that it left out.)\n\n\nDisagree? Reply on this PR with your reasoning; the reviewer re-reads every reply.\n<!-- ai-review-state W10= -->",
     "created_at": "2026-11-20T23:03:46-08:00",
     "id": 41139,
-    "updated_at": "2026-11-29T19:04:23-08:00",
+    "updated_at": "2026-11-30T03:07:06-08:00",
     "user": "forgejo-actions"
    }
   ],
