@@ -10,7 +10,7 @@ This issue lists Renovate updates and detected dependencies. Read the [Dependenc
 The following updates have all been created. To force a retry/rebase of any, click on a checkbox below.
 
  - [ ] <!-- rebase-branch=renovate/quay.io-pypa-manylinux_2_28-2026.11.x -->[chore(deps): update quay.io/pypa/manylinux_2_28 docker tag to v2026.11.27-1](pulls/316)
- - [ ] <!-- rebase-branch=renovate/quay.io-pypa-manylinux_2_28-2026.x -->[chore(deps): update quay.io/pypa/manylinux_2_28 docker tag to v2026.12.01-1](pulls/362)
+ - [ ] <!-- rebase-branch=renovate/quay.io-pypa-manylinux_2_28-2026.x -->[chore(deps): update quay.io/pypa/manylinux_2_28 docker tag to v2026.12.03-1](pulls/362)
  - [ ] <!-- rebase-all-open-prs -->**Click on this checkbox to rebase all open PRs at once**
 
 ## Detected Dependencies
@@ -331,7 +331,7 @@ The following updates have all been created. To force a retry/rebase of any, cli
 
 <details><summary>packaging/release-pins.env (3)</summary>
 
- - `quay.io/pypa/manylinux_2_28 2026.11.14-1@sha256:834a11a02642a46e580b62f25f5b04588355092c8677eaf0393e3ea1997001a3` → [Updates: `2026.11.27-1`, `2026.12.01-1`]
+ - `quay.io/pypa/manylinux_2_28 2026.11.14-1@sha256:834a11a02642a46e580b62f25f5b04588355092c8677eaf0393e3ea1997001a3` → [Updates: `2026.11.27-1`, `2026.12.03-1`]
  - `goreleaser/nfpm v2.49.0@sha256:9ea46a59c4d055ef7071b22f3520b53e8dad98e18043b2f881b53bd7ffec634e`
  - `ubuntu-26.04-current 26.04@sha256:a8417def3fc37c2d8cf513fe69ef871d415a45a27847779fae461c5047710edd`
 

@@ -1,4 +1,4 @@
-# #362 chore(deps): update quay.io/pypa/manylinux_2_28 docker tag to v2026.12.01-1
+# #362 chore(deps): update quay.io/pypa/manylinux_2_28 docker tag to v2026.12.03-1
 
 - Kind: pull, state: open, by renovate, created 2026-12-01T22:05:21-08:00
 - Labels: none; milestone: none
@@ -8,7 +8,7 @@ This PR contains the following updates:
 
 | Package | Update | Change |
 |---|---|---|
-| quay.io/pypa/manylinux_2_28 | minor | `2026.11.14-1` → `2026.12.01-1` |
+| quay.io/pypa/manylinux_2_28 | minor | `2026.11.14-1` → `2026.12.03-1` |
 
 Held for hand review: the glibc floor check runs in CI, but no check encodes judgement about the toolchain change itself.
 
@@ -38,13 +38,13 @@ Held for hand review: the glibc floor check runs in CI, but no check encodes jud
 Refs #294: standing issue for dependency updates.
 
 No tests: dependency pins and their generated files are checked by the existing build and test jobs.
-<!--renovate-debug:eyJjcmVhdGVkSW5WZXIiOiI0NS4xMS4yIiwidXBkYXRlZEluVmVyIjoiNDUuMTEuMiIsInRhcmdldEJyYW5jaCI6Im1haW4iLCJsYWJlbHMiOlsiZG9ja2VyIiwibWlub3ItdXBkYXRlIl19-->
+<!--renovate-debug:eyJjcmVhdGVkSW5WZXIiOiI0NS4xMS4yIiwidXBkYXRlZEluVmVyIjoiNDUuMTQuMSIsInRhcmdldEJyYW5jaCI6Im1haW4iLCJsYWJlbHMiOlsiZG9ja2VyIiwibWlub3ItdXBkYXRlIl19-->
 
 
 ## forgejo-actions, 2026-12-01T22:12:04-08:00
 
 <!-- ai-review -->
-**AI review** of `f65ded9c6c`: Renovate-only dependency pin update for the manylinux build image, with the tag and digest changed together. No correctness, security, data-loss, or test-coverage issues are apparent from the diff.
+**AI review** of `567aa5b408`: Renovate-only bump of the pinned manylinux image tag and digest, tied to the standing dependency-update issue. The diff is minimal, the no-tests reason is satisfied by the existing build/test jobs, and no correctness, security, or rule violations are apparent.
 
 No findings.
 
