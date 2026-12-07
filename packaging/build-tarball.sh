@@ -34,7 +34,7 @@ copy_doc_list() {
 copy_doc_list packaging/source-docs.txt
 find "$stage" -name __pycache__ -type d -prune -exec rm -rf {} +
 find "$stage" -name '*.pyc' -delete
-if find "$stage" -type l -print -quit | grep -q .; then
+if grep -q . < <(find "$stage" -type l -print -quit); then
   echo "source release contains a symlink" >&2
   exit 1
 fi

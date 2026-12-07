@@ -289,7 +289,9 @@ def test_claimed_python_floor_is_installed_and_fully_tested() -> None:
     floor_job = _job(_CI.read_text(), "python-floor")
 
     assert 'requires-python = ">=3.11"' in project
-    assert 'python-version: "3.11.0"' in floor_job
+    assert 'uv venv --seed --python 3.11 ' in floor_job
+    handoff = 'echo "$RUNNER_TEMP/floor/bin" >> "$GITHUB_PATH"'
+    assert handoff in floor_job, "floor python not on PATH"
     assert 'pip install "ruff==$RUFF" "pytest==$PYTEST" "pyyaml==$PYYAML" -e .' in floor_job
     assert "pytest -q tests/python" in floor_job
 
