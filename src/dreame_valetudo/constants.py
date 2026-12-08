@@ -66,7 +66,7 @@ RECOVERY_DUMP_BYTES = 0x18F00000
 
 # sunxi-tools is built from source; pin to a commit for reproducible builds.
 # renovate: datasource=git-refs depName=https://github.com/linux-sunxi/sunxi-tools
-SUNXI_TOOLS_REF = "0237931bb3d66de17c441a3c94d0e4b39e1308d1"
+SUNXI_TOOLS_REF = "e6471397143e4d20f05bb182f563ee98371393ae"
 
 # pyusb feeds the libusb fastboot client (fetched on the fly by `uv run --with`, or frozen into the
 # standalone dreame-fastboot binary at release). Pin it so the transport is reproducible.
