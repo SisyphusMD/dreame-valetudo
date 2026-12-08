@@ -30,7 +30,7 @@ for path in "$BIN" "$LIBEXEC"; do
 done
 
 # Forget the receipt so a later reinstall is clean and `pkgutil --pkgs` stops listing it.
-if pkgutil --pkgs | grep -qx "$RECEIPT"; then
+if grep -qx "$RECEIPT" < <(pkgutil --pkgs); then
   pkgutil --forget "$RECEIPT" >/dev/null
   echo "forgot receipt $RECEIPT"
   removed=1

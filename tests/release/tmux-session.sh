@@ -233,9 +233,8 @@ wait_for_pane() {  # wait_for_pane <session> <text> [what-it-means]
     # -J joins wrapped lines and the escapes are stripped, because both are RENDERING rather than
     # content: a prompt is one string to the person reading it whether or not the pane width splits
     # it. Matching the raw capture misses any prompt that straddles the edge.
-    "${TMUX_CMD[@]}" capture-pane -p -J -t "$session" 2>/dev/null \
-      | LC_ALL=C sed "s/${esc}\[[0-9;]*[a-zA-Z]//g; s/${esc}(B//g" \
-      | grep -qF "$text" && return 0
+    grep -qF "$text" < <("${TMUX_CMD[@]}" capture-pane -p -J -t "$session" 2>/dev/null \
+      | LC_ALL=C sed "s/${esc}\[[0-9;]*[a-zA-Z]//g; s/${esc}(B//g") && return 0
     sleep 0.25
   done
   fail "timed out after $(( PANE_TRIES / 4 ))s waiting for $what"
@@ -305,7 +304,7 @@ pass "the run's output survives the session ending without a client exit marker"
 W_HOLD="$RUNDIR/work-hold"
 drive hold 120 "DREAME_WORK=$W_HOLD" -- "${TOOL[@]}" status
 [ "$(rc_of hold)" = "0" ] || fail "an informational run returned $(rc_of hold)"
-text_of hold | grep -q "Set up another robot?" &&
+grep -q "Set up another robot?" < <(text_of hold) &&
   fail "a run that never chose a robot still asked about setting up another"
 wait_sessions 0 || fail "the session outlived a run that had nothing to continue"
 output_reached_terminal "$RUNDIR/hold.out" "No robots yet" ||
@@ -328,7 +327,7 @@ pass "a completed bench table is replayed in full without a continuation prompt"
 # nothing about whether the wrapper hands back the run's status or the tmux client's.
 drive fail1 120 "DREAME_WORK=$RUNDIR/work-bad" "DREAME_MODEL=no-such-model" -- "${TOOL[@]}" auto
 [ "$(rc_of fail1)" = "1" ] || fail "a failing wrapped run reported $(rc_of fail1), not the run's 1"
-text_of fail1 | grep -q "no-such-model" || fail "the failing run's error was not shown to the user"
+grep -q "no-such-model" < <(text_of fail1) || fail "the failing run's error was not shown to the user"
 pass "a failing wrapped run returns its own status and shows its error"
 
 # --- 5. Ctrl+C returns to the same wrapped run ----------------------------------------------
@@ -420,7 +419,7 @@ drive dropped "$DRIVE_INTERACTIVE" "DREAME_WORK=$W_DROP" "DREAME_MODEL=x40-ultra
 DROP_CLIENT=$!
 DROP_SESSION="$(session_for_work "$W_DROP")"
 for _ in $(seq 1 80); do
-  "${TMUX_CMD[@]}" display-message -p -t "$DROP_SESSION" '#{session_attached}' 2>/dev/null | grep -q 1 && break
+  grep -q 1 < <("${TMUX_CMD[@]}" display-message -p -t "$DROP_SESSION" '#{session_attached}' 2>/dev/null) && break
   sleep 0.25
 done
 "${TMUX_CMD[@]}" detach-client -s "$DROP_SESSION"
@@ -462,7 +461,7 @@ DEAD_INPUT="$RUNDIR/dead.input"
 printf '1\n' > "$DEAD_INPUT"
 drive dead 40 "DREAME_WORK=$W_DEAD" "DREAME_TEST_INPUT_FILE=$DEAD_INPUT" -- "${TOOL[@]}" status
 [ "$(rc_of dead)" = 1 ] || fail "a dead pane was not reported as a stopped run"
-text_of dead | grep -q "stopped without recording" || fail "the dead run's outcome was not reported"
+grep -q "stopped without recording" < <(text_of dead) || fail "the dead run's outcome was not reported"
 "${TMUX_CMD[@]}" has-session -t "$DEAD_SESSION" 2>/dev/null && fail "the dead session was left behind"
 rm -f "$HOME_DIR/.tmux.conf"
 pass "a dead pane is reported instead of attached and its session is removed"
@@ -523,10 +522,10 @@ LOCK_HOLDER=$!
 for _ in $(seq 1 40); do [ -s "$W_FLASH/.lock" ] && break; sleep 0.1; done
 "${TMUX_CMD[@]}" new-session -d -s "$FLASH_SESSION" 'sleep 20'
 drive flash_guard 5 "DREAME_WORK=$W_FLASH" -- "${TOOL[@]}" status || true
-if text_of flash_guard | grep -qi "close it"; then
+if grep -qi "close it" < <(text_of flash_guard); then
   fail "the mid-flash guard offered to close an uninterruptible run"
 fi
-text_of flash_guard | grep -q "part-way through writing" ||
+grep -q "part-way through writing" < <(text_of flash_guard) ||
   fail "the mid-flash guard did not send the second invocation back to the run"
 "${TMUX_CMD[@]}" kill-session -t "$FLASH_SESSION" 2>/dev/null || true
 kill "$LOCK_HOLDER" 2>/dev/null || true
@@ -594,8 +593,8 @@ for _ in $(seq 1 80); do [ "$(sessions)" -ge 1 ] && break; sleep 0.5; done
 
 drive ver 90 "DREAME_WORK=$W2" -- "${TOOL[@]}" --version
 [ "$(rc_of ver)" = "0" ] || fail "--version during a live run exited $(rc_of ver)"
-text_of ver | grep -q "dreame-valetudo" || fail "--version printed no version"
-if text_of ver | grep -qi "already in progress"; then
+grep -q "dreame-valetudo" < <(text_of ver) || fail "--version printed no version"
+if grep -qi "already in progress" < <(text_of ver); then
   fail "--version was offered the menu whose second option closes a live run"
 fi
 pass "--version during a live run prints a version and is offered nothing"

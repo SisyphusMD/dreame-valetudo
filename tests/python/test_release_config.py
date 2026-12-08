@@ -289,7 +289,10 @@ def test_claimed_python_floor_is_installed_and_fully_tested() -> None:
     floor_job = _job(_CI.read_text(), "python-floor")
 
     assert 'requires-python = ">=3.11"' in project
-    assert 'python-version: "3.11.0"' in floor_job
+    assert "bash packaging/run-in-floor.sh" in floor_job
+    runner = (_ROOT / "packaging" / "run-in-floor.sh").read_text()
+    assert re.search(r'FLOOR_IMAGE="python:3\.11\.0@sha256:[0-9a-f]{64}"', runner)
+    assert "sys.version_info[:3] == (3, 11, 0)" in runner
     assert 'pip install "ruff==$RUFF" "pytest==$PYTEST" "pyyaml==$PYYAML" -e .' in floor_job
     assert "pytest -q tests/python" in floor_job
 
@@ -297,9 +300,9 @@ def test_claimed_python_floor_is_installed_and_fully_tested() -> None:
     floor_rules = [
         rule
         for rule in config["packageRules"]
-        if rule.get("matchManagers") == ["github-actions"]
+        if rule.get("matchManagers") == ["custom.regex"]
         and rule.get("matchDepNames") == ["python"]
-        and rule.get("matchFileNames") == [".forgejo/workflows/tests.yml"]
+        and rule.get("matchFileNames") == ["packaging/run-in-floor.sh"]
     ]
     assert len(floor_rules) == 1
     assert floor_rules[0]["matchCurrentValue"] == r"/^3\.11\.0$/"

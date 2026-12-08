@@ -122,7 +122,7 @@ installed_smoke() {
            <<<"$fastboot_out"; then
     fail "bundled fastboot client did not load cleanly (rc=$fastboot_rc): $fastboot_out"
   fi
-  if ldd /usr/lib/dreame-valetudo/sunxi-fel 2>&1 | grep -q 'not found'; then
+  if grep -q 'not found' < <(ldd /usr/lib/dreame-valetudo/sunxi-fel 2>&1); then
     fail "sunxi-fel has an unresolved runtime library"
   fi
 

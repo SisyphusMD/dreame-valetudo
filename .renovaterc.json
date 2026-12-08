@@ -82,7 +82,8 @@
       "managerFilePatterns": [
         "/(\\.github|\\.forgejo)/workflows/.+\\.ya?ml$/",
         "/^packaging/release-pins\\.env$/",
-        "/^packaging/.+\\.Dockerfile$/"
+        "/^packaging/.+\\.Dockerfile$/",
+        "/^packaging\\/run-in-floor\\.sh$/"
       ],
       "matchStrings": [
         "# renovate: datasource=(?<datasource>docker) depName=(?<depName>\\S+)(?: packageName=(?<packageName>\\S+))?\\s+[^\\n]*?:(?<currentValue>[\\w][\\w.-]*)@(?<currentDigest>sha256:[0-9a-f]+)"
@@ -169,13 +170,16 @@
     {
       "description": "Python 3.11.0 is the literal source floor; Renovate must not move even its patch version and turn this into a current-3.11 test.",
       "matchManagers": [
-        "github-actions"
+        "custom.regex"
+      ],
+      "matchDatasources": [
+        "docker"
       ],
       "matchDepNames": [
         "python"
       ],
       "matchFileNames": [
-        ".forgejo/workflows/tests.yml"
+        "packaging/run-in-floor.sh"
       ],
       "matchCurrentValue": "/^3\\.11\\.0$/",
       "allowedVersions": "/^3\\.11\\.0$/"

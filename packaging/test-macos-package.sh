@@ -65,7 +65,7 @@ fi
 sudo "$libexec_dir/uninstall.sh"
 test ! -e /usr/local/bin/dreame-valetudo
 test ! -e "$libexec_dir"
-if pkgutil --pkgs | grep -qx com.sisyphusmd.dreame-valetudo; then
+if grep -qx com.sisyphusmd.dreame-valetudo < <(pkgutil --pkgs); then
   exit 1
 fi
 test -f "$test_home/dreame-valetudo/backups/uninstall-must-preserve"
