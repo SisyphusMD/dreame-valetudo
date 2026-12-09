@@ -6,6 +6,7 @@ to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+- CI and both macOS checks run on `gitea-mq/**` pushes, and Renovate labels eligible patch, minor and digest updates `merge-queue` (#371).
 - CI works again on the current runner image and ShellCheck: the Python 3.11.0 floor jobs run in the official python:3.11.0 image through `packaging/run-in-floor.sh` (setup-python has no 3.11.0 build for Ubuntu 26.04), the repo's own scripts no longer pipe into `grep -q` (SC2337), `ci.yml` is re-copied from the standard, and the vendored standard moves to v0.3.2, which carries the fixed shared scripts (#366).
 - A Ctrl-C during recon's recovery pull now leaves the older capture trusted, as a failed pull does; one during the final renames still marks the capture incomplete, and a later failed pull no longer clears that mark (#357).
 - The `usb-drop-recon` bench scenario now expects recon's failed-pull state (older capture kept and trusted, nothing new published) instead of the refresh marker (#358).

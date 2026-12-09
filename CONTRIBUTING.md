@@ -188,11 +188,19 @@ Each needs a passing and a failing run on a real pull request before it is added
 The repository workflow in `.forgejo/workflows/tests.yml` publishes the existing
 `CI / shellcheck (pull_request)`, `CI / python (pull_request)`,
 `CI / python-floor (pull_request)`, `CI / build (pull_request)` and
-`CI / integration (pull_request)` contexts. The Python suite requires 99% branch coverage
-overall and 100% on the safety-critical command runner, `src/dreame_valetudo/run.py`.
+`CI / integration (pull_request)` contexts. These jobs also run on self-hosted
+`ubuntu-latest` runners for pushes to `gitea-mq/**`, where the merge queue requires the same
+jobs under `(push)`. These runners need Docker with Buildx and access to the configured
+registry and package mirrors. The Python suite requires 99% branch coverage overall and 100%
+on the safety-critical command runner, `src/dreame_valetudo/run.py`.
 
 The macOS workflow publishes `macOS / macOS floor (macos-15-vm) (push)` and
-`macOS / macOS current (macos-27-vm) (push)`.
+`macOS / macOS current (macos-27-vm) (push)` on the two self-hosted macOS VM runners,
+including both legs on merge-queue pushes. Both VM runners need Homebrew for the formula
+smoke test and for installing Bash, ShellCheck and tmux.
+
+Renovate labels eligible patch, minor and digest updates `merge-queue`. Major updates and
+dependencies held for review wait for a maintainer to apply the label.
 
 ## Break-glass
 
