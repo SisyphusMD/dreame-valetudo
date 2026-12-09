@@ -1,6 +1,6 @@
 name: CI
 
-# Lint + tests on every PR and push to main: pinned shellcheck +
+# Lint + tests on every PR and push to main or a merge-queue branch: pinned shellcheck +
 # Python floor/current jobs + a build job + integration scripts, with integration gated
 # behind lint. Make this a required check on main so releases (cut from main by release.yml) only
 # ever ship a green tree.
@@ -17,17 +17,17 @@ name: CI
 on:
   pull_request:
   push:
-    branches: [main]
+    branches: [main, 'gitea-mq/**']
   # Forgejo has no rerun API, so a fault outside this repository - a runner losing the network,
   # a hosted action failing to fetch its own manifest - leaves main red with no way back except
   # an unrelated commit, which is a lie in the history about what changed and why.
   workflow_dispatch:
 
 concurrency:
-  # Per ref, and superseding: a second push to the same branch makes the first run's answer
-  # irrelevant, and letting it finish only competes for runners with the run that matters.
-  group: ${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
+  # Each queue push runs independently. On other refs, cancelling an older run can
+  # overwrite a newer run's green status on the same commit.
+  group: ${{ github.workflow }}-${{ startsWith(github.ref, 'refs/heads/gitea-mq/') && github.run_id || github.ref }}
+  cancel-in-progress: false
 
 jobs:
   shellcheck:
@@ -169,9 +169,8 @@ jobs:
           SCRIPT
 
   build:
-    # Compile-check the release-time build path on every push, so Renovate can automerge dep bumps
-    # safely: a break here fails the PR before it can merge. Exercises the SAME buildx + deb.Dockerfile
-    # + nfpm path publish.yml uses (amd64 only — native + fast; the arm64 leg's emulation is exercised
+    # Compile-check the release-time build path on every push, so a breaking dependency bump fails
+    # before it can merge. Exercises the SAME buildx + deb.Dockerfile + nfpm path publish.yml uses (amd64 only — native + fast; the arm64 leg's emulation is exercised
     # at release time). Covers sunxi-fel, the PyInstaller bundle (pyusb + pyinstaller), and the .deb.
     # sunxi + pyusb come from the Python constants; pyinstaller + nfpm are pinned here and kept in
     # lockstep with the release workflows by Renovate (same depName, one grouped PR).
