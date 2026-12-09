@@ -243,13 +243,22 @@
       ]
     },
     {
-      "description": "Automerge patch, minor, and digest updates. Every dep that ships or builds the tool is exercised by a CI job (shellcheck / python / build / integration) and Renovate only automerges on green, so a breaking bump fails the PR before it can merge. Major updates, and the exceptions below, are reviewed by hand.",
+      "description": "Queue patch, minor, and digest updates. Major updates and dependencies held for maintainer review wait for a maintainer to label the PR. Keep the negated list in step with every `automerge: false` hold; test_release_config.py enforces it.",
       "matchUpdateTypes": [
         "patch",
         "minor",
         "digest"
       ],
-      "automerge": true
+      "matchDepNames": [
+        "!SisyphusMD/project-rules",
+        "!pyusb",
+        "!quay.io/pypa/manylinux_2_28",
+        "!https://code.forgejo.org/forgejo/upload-artifact",
+        "!https://code.forgejo.org/forgejo/download-artifact"
+      ],
+      "addLabels": [
+        "merge-queue"
+      ]
     },
     {
       "description": "Valetudo is the firmware flashed to the robot, and its per-architecture digests have no datasource of their own. `packaging/refresh-pins.sh` recomputes all three from the bumped version as a postUpgradeTask, so the branch is complete when CI sees it.",
@@ -330,7 +339,7 @@
       ]
     },
     {
-      "description": "The dev toolchain lives in three places that must agree exactly: literals in the workflows, which CI installs with pip; `uv.lock`, which `uv run` resolves; and pyproject.toml, pinned with `==` rather than a `>=` floor. The floor matters because a satisfied one leaves `pep621` nothing to raise, so the lockfile cannot move in the same PR as the literals and each bump strands it. Pinned exactly, pep621 raises the bump and relocks `uv.lock` as an artifact while the annotated literals share the branch, so one PR carries all three and green proves the whole toolchain \u2014 which is what lets these automerge like any other CI-exercised dep.",
+      "description": "The dev toolchain lives in three places that must agree exactly: literals in the workflows, which CI installs with pip; `uv.lock`, which `uv run` resolves; and pyproject.toml, pinned with `==` rather than a `>=` floor. The floor matters because a satisfied one leaves `pep621` nothing to raise, so the lockfile cannot move in the same PR as the literals and each bump strands it. Pinned exactly, pep621 raises the bump and relocks `uv.lock` as an artifact while the annotated literals share the branch, so one PR carries all three and green proves the whole toolchain \u2014 which is what lets these go through the merge queue like any other CI-exercised dep.",
       "matchDepNames": [
         "ruff",
         "mypy",

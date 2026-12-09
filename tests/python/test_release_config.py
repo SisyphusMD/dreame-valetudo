@@ -390,14 +390,13 @@ def test_every_hold_says_what_CI_cannot_reach() -> None:
     assert undocumented == [], f"held with no stated reason: {undocumented}"
 
 
-def test_renovate_automerges_patch_minor_and_digest_on_green() -> None:
-    """The same set as the sibling, asserted the same way in both repos. Every dependency that
-    ships or builds the tool is exercised by a CI job and Renovate only automerges on green, so a
-    breaking bump fails the PR before it can merge."""
+def test_renovate_queues_patch_minor_and_digest_updates() -> None:
     config = json.loads((_ROOT / ".renovaterc.json").read_text())
-    blanket = [r for r in config["packageRules"] if r.get("automerge") is True]
-    assert len(blanket) == 1, "more than one blanket automerge rule"
-    assert sorted(blanket[0]["matchUpdateTypes"]) == ["digest", "minor", "patch"]
+    rules = config["packageRules"]
+    assert not any(rule.get("automerge") is True for rule in rules)
+    queue = [rule for rule in rules if "merge-queue" in rule.get("addLabels", [])]
+    assert len(queue) == 1
+    assert sorted(queue[0]["matchUpdateTypes"]) == ["digest", "minor", "patch"]
 
 
 def test_every_version_bound_digest_is_refreshed_automatically() -> None:
@@ -1438,42 +1437,17 @@ def test_the_pinned_standard_version_matches_what_is_actually_vendored() -> None
     )
 
 
-def test_every_hold_survives_rule_ordering() -> None:
-    """Renovate applies every matching packageRule in order, and the LAST one to set a field wins.
-
-    So a hold placed ABOVE the broad patch/minor/digest automerge rule is silently undone by it: the
-    config still reads as a hold, review still looks required, and the dependency automerges anyway.
-    Position is not the property, so this resolves the rules the way Renovate does and asserts the
-    value that actually results — for every held dependency, not just the newest one.
-    """
+def test_renovate_queue_rule_excludes_every_manual_hold() -> None:
+    """A matching addLabels rule adds the label even when another rule sets automerge false."""
     rules = json.loads((_ROOT / ".renovaterc.json").read_text(encoding="utf-8"))["packageRules"]
-
-    def resolved(dep: str, update_type: str) -> object:
-        value: object = None
-        for rule in rules:
-            names = rule.get("matchDepNames") or rule.get("matchPackageNames")
-            if names is not None and dep not in names:
-                continue
-            types = rule.get("matchUpdateTypes")
-            if types is not None and update_type not in types:
-                continue
-            if "automerge" in rule:
-                value = rule["automerge"]
-        return value
-
-    held = sorted({
+    held = {
         dep
         for rule in rules
         if rule.get("automerge") is False
         for dep in (rule.get("matchDepNames") or rule.get("matchPackageNames") or [])
-    })
-    assert held, "no held dependencies found; this invariant would assert nothing"
-    for dep in held:
-        for update_type in ("patch", "minor", "digest"):
-            assert resolved(dep, update_type) is False, (
-                f"{dep} is written as a hold but resolves to automerge on {update_type}: "
-                "its rule sits above the broad automerge rule, which overrides it"
-            )
+    }
+    queue_rule = next(rule for rule in rules if "merge-queue" in rule.get("addLabels", []))
+    assert set(queue_rule["matchDepNames"]) == {f"!{dep}" for dep in held}
 
 
 def test_renovate_never_edits_a_vendored_file() -> None:
@@ -1649,14 +1623,8 @@ def test_ci_can_be_redispatched_without_an_unrelated_commit() -> None:
     )
 
 
-def test_ci_supersedes_itself_and_publishing_never_does() -> None:
-    """The two workflows want opposite concurrency, and getting either backwards is expensive.
-
-    A second push to a branch makes the first CI answer irrelevant, so that run should be cancelled
-    rather than left competing for runners. A publish is the reverse: cancelling one midway leaves a
-    release half-written across three registries, and a group any wider than the tag lets a later
-    tag displace an earlier tag's still-pending publication and leave it assetless.
-    """
+def test_ci_and_publishing_preserve_runs() -> None:
+    """Queue pushes run independently and publication is serialized per tag."""
     def concurrency(name: str) -> dict:
         document = yaml.safe_load((_ROOT / ".forgejo" / "workflows" / name).read_text())
         value = document.get("concurrency")
@@ -1664,8 +1632,11 @@ def test_ci_supersedes_itself_and_publishing_never_does() -> None:
         return value
 
     ci = concurrency("tests.yml")
-    assert "github.ref" in str(ci["group"]), f"tests.yml does not group per ref: {ci['group']}"
-    assert ci.get("cancel-in-progress") is True, "a superseded CI run should not keep a runner"
+    assert ci["group"] == (
+        "${{ github.workflow }}-${{ startsWith(github.ref, 'refs/heads/gitea-mq/') "
+        "&& github.run_id || github.ref }}"
+    )
+    assert ci.get("cancel-in-progress") is False
 
     publish = concurrency("publish.yml")
     # `github.ref`, not `ref_name`: the short name drops refs/heads and refs/tags alike, so a
@@ -1677,6 +1648,13 @@ def test_ci_supersedes_itself_and_publishing_never_does() -> None:
     assert publish.get("cancel-in-progress") is False, (
         "cancelling a publish leaves a release half-written across registries"
     )
+
+
+def test_ci_runs_on_queue_pushes() -> None:
+    workflow = yaml.safe_load(_CI.read_text())
+    triggers = workflow.get("on") or workflow[True]
+    assert "pull_request" in triggers
+    assert {"main", "gitea-mq/**"} <= set(triggers["push"]["branches"])
 
 
 def test_both_arches_build_from_one_manylinux_pin() -> None:
@@ -1706,7 +1684,7 @@ def test_both_arches_build_from_one_manylinux_pin() -> None:
         if any("manylinux" in name for name in rule.get("matchDepNames", []))
     ]
     assert all(
-        name == "quay.io/pypa/manylinux_2_28"
+        name.removeprefix("!") == "quay.io/pypa/manylinux_2_28"
         for rule in rules for name in rule["matchDepNames"] if "manylinux" in name
     ), "a Renovate rule still names a per-arch manylinux image, which no pin uses any more"
     assert any("regex:" in str(rule.get("versioning", "")) for rule in rules), (

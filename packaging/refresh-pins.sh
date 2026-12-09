@@ -3,7 +3,7 @@
 #
 # A digest has no datasource, so Renovate cannot bump it alongside the version it verifies. Run as
 # a postUpgradeTask, this puts the digest in the same commit as the version, which is what lets a
-# bump go green and automerge instead of waiting for someone to paste a checksum in by hand.
+# bump go green and queue instead of waiting for someone to paste a checksum in by hand.
 #
 # Written for the Renovate container as much as for a developer: no GNU-only sed flags, and both
 # sha256 spellings. The digest work below stays in pure shell so it survives a leaner image than

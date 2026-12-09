@@ -86,9 +86,9 @@ def test_a_branch_push_and_pull_request_workflow_runs_once_per_commit(path: Path
     branches = push["branches"]
     if isinstance(branches, str):
         branches = [branches]
-    # Only a pattern that can match a PR's HEAD branch doubles the run. `branches: [main]`
-    # cannot: a pull request raises `push` for nothing, because its head is never main.
-    if not any("*" in str(pattern) for pattern in branches):
+    # Queue refs hold the merge candidate. They aren't the PR head branches that would
+    # otherwise trigger both events for the same update.
+    if not any("*" in str(pattern) and pattern != "gitea-mq/**" for pattern in branches):
         return
 
     unguarded = []
