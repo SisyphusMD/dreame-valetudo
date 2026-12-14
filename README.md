@@ -365,5 +365,22 @@ Generated nightly from the primary Forgejo; do not edit. `json/` holds the full 
 | 359 | pull | closed | [fix(recon): leave a failed pull's state after a Ctrl-C or USB drop mid-pull, and bench it](items/0359-fix-recon-leave-a-failed-pull-s-state-after-a-ctrl-c-or-usb-.md) |
 | 360 | issue | open | [A refresh marker left by the old Ctrl-C bug may keep an intact recovery capture refused](items/0360-a-refresh-marker-left-by-the-old-ctrl-c-bug-may-keep-an-inta.md) |
 | 361 | pull | closed | [chore(deps): update ubuntu-26.04-current:26.04 docker digest to 2431ef4](items/0361-chore-deps-update-ubuntu-26-04-current-26-04-docker-digest-t.md) |
-| 362 | pull | open | [chore(deps): update quay.io/pypa/manylinux_2_28 docker tag to v2026.12.03-1](items/0362-chore-deps-update-quay-io-pypa-manylinux-2-28-docker-tag-to-.md) |
+| 362 | pull | open | [chore(deps): update quay.io/pypa/manylinux_2_28 docker tag to v2026.12.11-1](items/0362-chore-deps-update-quay-io-pypa-manylinux-2-28-docker-tag-to-.md) |
 | 363 | pull | closed | [chore(deps): update ubuntu-26.04-current:26.04 docker digest to a8417de](items/0363-chore-deps-update-ubuntu-26-04-current-26-04-docker-digest-t.md) |
+| 364 | pull | closed | [chore(deps): update opensuse-leap-16-current:16.0 docker digest to d6beaaf](items/0364-chore-deps-update-opensuse-leap-16-current-16-0-docker-diges.md) |
+| 365 | pull | closed | [ci: queue PR check runs instead of cancelling them](items/0365-ci-queue-pr-check-runs-instead-of-cancelling-them.md) |
+| 366 | issue | closed | [CI red: setup-python lacks 3.11.0 on Ubuntu 26.04, ShellCheck 0.12.0 SC2337, stale ci.yml](items/0366-ci-red-setup-python-lacks-3-11-0-on-ubuntu-26-04-shellcheck-.md) |
+| 367 | pull | closed | [chore(deps): update https://github.com/linux-sunxi/sunxi-tools digest to e647139](items/0367-chore-deps-update-https-github-com-linux-sunxi-sunxi-tools-d.md) |
+| 368 | pull | closed | [fix(ci): install the Python floor with uv and fix ShellCheck 0.12.0 findings](items/0368-fix-ci-install-the-python-floor-with-uv-and-fix-shellcheck-0.md) |
+| 369 | pull | closed | [chore(deps): update dependency sisyphusmd/project-rules to v0.3.2 - autoclosed](items/0369-chore-deps-update-dependency-sisyphusmd-project-rules-to-v0-.md) |
+| 370 | pull | closed | [chore(deps): update https://github.com/linux-sunxi/sunxi-tools digest to 114b51c](items/0370-chore-deps-update-https-github-com-linux-sunxi-sunxi-tools-d.md) |
+| 371 | issue | closed | [Run the PR checks on merge-queue branches](items/0371-run-the-pr-checks-on-merge-queue-branches.md) |
+| 372 | pull | closed | [ci: run the PR checks on gitea-mq merge branches (merge queue step 1)](items/0372-ci-run-the-pr-checks-on-gitea-mq-merge-branches-merge-queue-.md) |
+| 373 | issue | closed | [Merge through the merge queue](items/0373-merge-through-the-merge-queue.md) |
+| 374 | pull | closed | [docs: say pull requests merge through the merge queue](items/0374-docs-say-pull-requests-merge-through-the-merge-queue.md) |
+| 375 | pull | closed | [chore(deps): update goreleaser/nfpm docker tag to v2.49.1](items/0375-chore-deps-update-goreleaser-nfpm-docker-tag-to-v2-49-1.md) |
+| 376 | pull | closed | [chore(deps): update dependency ruff to v0.17.7](items/0376-chore-deps-update-dependency-ruff-to-v0-17-7.md) |
+| 377 | pull | closed | [chore(deps): update https://github.com/linux-sunxi/sunxi-tools digest to 6019163](items/0377-chore-deps-update-https-github-com-linux-sunxi-sunxi-tools-d.md) |
+| 378 | pull | closed | [chore(deps): update dependency python/cpython to v3.15.3](items/0378-chore-deps-update-dependency-python-cpython-to-v3-15-3.md) |
+| 379 | pull | closed | [chore(deps): update dependency python to v3.15.3](items/0379-chore-deps-update-dependency-python-to-v3-15-3.md) |
+| 380 | pull | closed | [chore(deps): update goreleaser/nfpm docker tag to v2.49.2](items/0380-chore-deps-update-goreleaser-nfpm-docker-tag-to-v2-49-2.md) |
