@@ -6,16 +6,16 @@ from __future__ import annotations
 # to intentionally track upstream. The default release digests are pinned with the version so an
 # API outage can never turn a first download into an unchecked executable.
 # renovate: datasource=github-releases depName=Hypfer/Valetudo versioning=loose
-VALETUDO_VERSION_DEFAULT = "2026.10.0"
+VALETUDO_VERSION_DEFAULT = "2026.12.0"
 # Each digest carries the release it was taken from, and that annotation is load-bearing twice
 # over. Renovate's regex manager can only rewrite a value it finds inside that dependency's own
 # replaced text, so without a version beside each digest it cannot update these in the same PR as
 # the version above — it fails the whole branch instead. And it makes a half-applied bump a test
 # failure (test_constants.py) rather than a pin that silently describes the previous release.
 VALETUDO_SHA256 = {
-    "aarch64": "cdc0c8723e2c924176f0d278df4e01899da10c3765acea97f0d3011ef845432d",  # 2026.10.0
-    "armv7": "7149cf8fcaf41b57498c091da4f99f635546b65decd8148f3248066a32689a60",  # 2026.10.0
-    "armv7-lowmem": "d959043560db41f173abfd70efab4ab1f401c19e732f37918440b1feaa4de855",  # 2026.10.0
+    "aarch64": "5c728edc9279e7a0eda1cbc1725c2cf643feaaebb868bea3fb8cfe6d0b9bf0a3",  # 2026.12.0
+    "armv7": "197cbe3a18709116bb027d4ab722e3f148737f4f31a7133953f3a0523ee3bcdd",  # 2026.12.0
+    "armv7-lowmem": "afa73bfacc9ef3efbf4b0a914e72e7388cc1acc6234bef54411c34d3653910b4",  # 2026.12.0
 }
 
 # The stage1 FEL package runs on the SoC before rooting starts, so it is pinned + verified before
