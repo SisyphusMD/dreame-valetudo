@@ -384,3 +384,5 @@ Generated nightly from the primary Forgejo; do not edit. `json/` holds the full 
 | 378 | pull | closed | [chore(deps): update dependency python/cpython to v3.15.3](items/0378-chore-deps-update-dependency-python-cpython-to-v3-15-3.md) |
 | 379 | pull | closed | [chore(deps): update dependency python to v3.15.3](items/0379-chore-deps-update-dependency-python-to-v3-15-3.md) |
 | 380 | pull | closed | [chore(deps): update goreleaser/nfpm docker tag to v2.49.2](items/0380-chore-deps-update-goreleaser-nfpm-docker-tag-to-v2-49-2.md) |
+| 381 | pull | closed | [chore(deps): update dependency pyyaml to v6.0.5](items/0381-chore-deps-update-dependency-pyyaml-to-v6-0-5.md) |
+| 382 | pull | closed | [chore(deps): update opensuse-leap-16-current:16.0 docker digest to 4aabe81](items/0382-chore-deps-update-opensuse-leap-16-current-16-0-docker-diges.md) |

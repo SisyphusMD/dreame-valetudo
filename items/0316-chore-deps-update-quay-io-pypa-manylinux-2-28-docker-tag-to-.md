@@ -44,7 +44,7 @@ No tests: dependency pins and their generated files are checked by the existing 
 ## forgejo-actions, 2026-11-20T23:03:46-08:00
 
 <!-- ai-review -->
-**AI review** of `ad42c4f92a`: This is a small Renovate dependency pin update that changes both the manylinux tag and its digest, with existing build and test jobs covering the change. No correctness, security, data-loss, or rule violations were found.
+**AI review** of `7e5a6cbaa8`: This is a Renovate patch bump of the pinned manylinux image tag and digest, scoped to the standing dependency-update issue. No correctness, security, data-loss, or test issues are apparent in the diff.
 
 No findings.
 

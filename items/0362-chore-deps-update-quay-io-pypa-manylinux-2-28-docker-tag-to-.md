@@ -44,7 +44,7 @@ No tests: dependency pins and their generated files are checked by the existing 
 ## forgejo-actions, 2026-12-01T22:12:04-08:00
 
 <!-- ai-review -->
-**AI review** of `b01d6a699c`: This is a standard Renovate dependency update for the manylinux Docker image, updating both the tag and the digest in a single line. The PR correctly references the standing issue #294, is appropriately held for hand review, and includes a valid 'No tests' justification.
+**AI review** of `e401c53d62`: Clean Renovate dependency update bumping the manylinux_2_28 Docker image tag and digest in packaging/release-pins.env. Single-line change, correctly references the standing dependency-update issue #294, and is covered by existing CI build and test jobs.
 
 No findings.
 
