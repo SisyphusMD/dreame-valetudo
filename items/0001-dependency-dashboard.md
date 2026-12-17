@@ -10,6 +10,7 @@ This issue lists Renovate updates and detected dependencies. Read the [Dependenc
 The following updates have all been created. To force a retry/rebase of any, click on a checkbox below.
 
  - [ ] <!-- rebase-branch=renovate/quay.io-pypa-manylinux_2_28-2026.11.x -->[chore(deps): update quay.io/pypa/manylinux_2_28 docker tag to v2026.11.27-1](pulls/316)
+ - [ ] <!-- rebase-branch=renovate/mypy-2.x -->[chore(deps): update dependency mypy to v2.5.0](pulls/387)
  - [ ] <!-- rebase-branch=renovate/quay.io-pypa-manylinux_2_28-2026.x -->[chore(deps): update quay.io/pypa/manylinux_2_28 docker tag to v2026.12.11-1](pulls/362)
  - [ ] <!-- rebase-all-open-prs -->**Click on this checkbox to rebase all open PRs at once**
 
@@ -204,7 +205,7 @@ The following updates have all been created. To force a retry/rebase of any, cli
  - `pytest-cov ==7.1.0`
  - `pyyaml ==6.0.5`
  - `ruff ==0.17.7`
- - `mypy ==2.4.1`
+ - `mypy ==2.4.1` → [Updates: `==2.5.0`]
 
 </details>
 
@@ -223,7 +224,7 @@ The following updates have all been created. To force a retry/rebase of any, cli
 <details><summary>.forgejo/workflows/macos.yml (4)</summary>
 
  - `ruff 0.17.7`
- - `mypy 2.4.1`
+ - `mypy 2.4.1` → [Updates: `2.5.0`]
  - `pytest 9.2.0`
  - `pyyaml 6.0.5`
 
@@ -232,7 +233,7 @@ The following updates have all been created. To force a retry/rebase of any, cli
 <details><summary>.forgejo/workflows/prerelease.yml (5)</summary>
 
  - `ruff 0.17.7`
- - `mypy 2.4.1`
+ - `mypy 2.4.1` → [Updates: `2.5.0`]
  - `pytest 9.2.0`
  - `pytest-cov 7.1.0`
  - `pyyaml 6.0.5`
@@ -250,7 +251,7 @@ The following updates have all been created. To force a retry/rebase of any, cli
 <details><summary>.forgejo/workflows/release.yml (5)</summary>
 
  - `ruff 0.17.7`
- - `mypy 2.4.1`
+ - `mypy 2.4.1` → [Updates: `2.5.0`]
  - `pytest 9.2.0`
  - `pytest-cov 7.1.0`
  - `pyyaml 6.0.5`
@@ -260,7 +261,7 @@ The following updates have all been created. To force a retry/rebase of any, cli
 <details><summary>.forgejo/workflows/tests.yml (8)</summary>
 
  - `ruff 0.17.7`
- - `mypy 2.4.1`
+ - `mypy 2.4.1` → [Updates: `2.5.0`]
  - `pytest 9.2.0`
  - `pytest-cov 7.1.0`
  - `pyyaml 6.0.5`
@@ -274,7 +275,7 @@ The following updates have all been created. To force a retry/rebase of any, cli
 
  - `debian-12-compat 12-slim@sha256:e67eeead736ff7bbe258ef088bff683635c561b1fcfefad0806c1df4ab49ce0e`
  - `debian-13-current 13-slim@sha256:8aa5a7bf5a1955bddbe7d74fcdd0b91ab30e74362a8b73af672b0481b35b44a0`
- - `ubuntu-22.04-compat 22.04@sha256:b000e69a50ff940390233025e7a337fb8469b509e2334fa4d018ac30f3e18cdb`
+ - `ubuntu-22.04-compat 22.04@sha256:f8094bc50f643efc04935a4bc01e4050c7e117cfaefc6653c8215aa876f7762f`
  - `ubuntu-26.04-current 26.04@sha256:a8417def3fc37c2d8cf513fe69ef871d415a45a27847779fae461c5047710edd`
  - `fedora-43-compat 43@sha256:f01112b9a1f1d0504ad962d9adfa401425033f8ab067e0a821904ebdde5b8ca5`
  - `fedora-44-current 44@sha256:15da97ed9aa94dd3d92c3925eb89520f6c80e07ea7ee24cba848d1f8b6912b3e`
@@ -294,7 +295,7 @@ The following updates have all been created. To force a retry/rebase of any, cli
 
  - `debian-13-current 13-slim@sha256:8aa5a7bf5a1955bddbe7d74fcdd0b91ab30e74362a8b73af672b0481b35b44a0`
  - `debian-12-compat 12-slim@sha256:e67eeead736ff7bbe258ef088bff683635c561b1fcfefad0806c1df4ab49ce0e`
- - `ubuntu-22.04-compat 22.04@sha256:b000e69a50ff940390233025e7a337fb8469b509e2334fa4d018ac30f3e18cdb`
+ - `ubuntu-22.04-compat 22.04@sha256:f8094bc50f643efc04935a4bc01e4050c7e117cfaefc6653c8215aa876f7762f`
  - `ubuntu-26.04-current 26.04@sha256:a8417def3fc37c2d8cf513fe69ef871d415a45a27847779fae461c5047710edd`
  - `rocky-10-current 10@sha256:d24beedc58f79b9e0e9289fedaa4fcbcbe692b1438883a86f177fd7c51053ca8`
  - `rocky-8-compat 8@sha256:e8a49c5403b687db05d4d67333fa45808fbe74f36e683cec7abb1f7d0f2338c6`
@@ -341,7 +342,7 @@ The following updates have all been created. To force a retry/rebase of any, cli
 
 <details><summary>src/dreame_valetudo/constants.py (4)</summary>
 
- - `Hypfer/Valetudo 2026.10.0`
+ - `Hypfer/Valetudo 2026.12.0`
  - `pyusb 1.3.1`
  - `python/cpython 3.15.3`
  - `tmux/tmux 3.8`
@@ -350,9 +351,9 @@ The following updates have all been created. To force a retry/rebase of any, cli
 
 <details><summary>src/dreame_valetudo/constants.py (3)</summary>
 
- - `Hypfer/Valetudo 2026.10.0@cdc0c8723e2c924176f0d278df4e01899da10c3765acea97f0d3011ef845432d`
- - `Hypfer/Valetudo 2026.10.0@7149cf8fcaf41b57498c091da4f99f635546b65decd8148f3248066a32689a60`
- - `Hypfer/Valetudo 2026.10.0@d959043560db41f173abfd70efab4ab1f401c19e732f37918440b1feaa4de855`
+ - `Hypfer/Valetudo 2026.12.0@5c728edc9279e7a0eda1cbc1725c2cf643feaaebb868bea3fb8cfe6d0b9bf0a3`
+ - `Hypfer/Valetudo 2026.12.0@197cbe3a18709116bb027d4ab722e3f148737f4f31a7133953f3a0523ee3bcdd`
+ - `Hypfer/Valetudo 2026.12.0@afa73bfacc9ef3efbf4b0a914e72e7388cc1acc6234bef54411c34d3653910b4`
 
 </details>
 

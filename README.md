@@ -386,3 +386,8 @@ Generated nightly from the primary Forgejo; do not edit. `json/` holds the full 
 | 380 | pull | closed | [chore(deps): update goreleaser/nfpm docker tag to v2.49.2](items/0380-chore-deps-update-goreleaser-nfpm-docker-tag-to-v2-49-2.md) |
 | 381 | pull | closed | [chore(deps): update dependency pyyaml to v6.0.5](items/0381-chore-deps-update-dependency-pyyaml-to-v6-0-5.md) |
 | 382 | pull | closed | [chore(deps): update opensuse-leap-16-current:16.0 docker digest to 4aabe81](items/0382-chore-deps-update-opensuse-leap-16-current-16-0-docker-diges.md) |
+| 383 | pull | closed | [chore(deps): update dependency hypfer/valetudo to v2026.12.0](items/0383-chore-deps-update-dependency-hypfer-valetudo-to-v2026-12-0.md) |
+| 384 | pull | closed | [chore(deps): update ubuntu-22.04-compat:22.04 docker digest to a0b7167](items/0384-chore-deps-update-ubuntu-22-04-compat-22-04-docker-digest-to.md) |
+| 385 | pull | closed | [chore(deps): update ubuntu-22.04-compat:22.04 docker digest to bac26e1](items/0385-chore-deps-update-ubuntu-22-04-compat-22-04-docker-digest-to.md) |
+| 386 | pull | closed | [chore(deps): update ubuntu-22.04-compat:22.04 docker digest to f8094bc](items/0386-chore-deps-update-ubuntu-22-04-compat-22-04-docker-digest-to.md) |
+| 387 | pull | open | [chore(deps): update dependency mypy to v2.5.0](items/0387-chore-deps-update-dependency-mypy-to-v2-5-0.md) |
