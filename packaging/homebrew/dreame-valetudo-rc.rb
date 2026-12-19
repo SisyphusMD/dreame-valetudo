@@ -47,7 +47,7 @@ REPLACE_BOTTLE_BLOCK
   # substitution and no second digest that could drift out of sync with it.
   resource "sunxi-tools" do
     url "https://github.com/linux-sunxi/sunxi-tools.git",
-        revision: "60191637fffdfac08cdf5dbe5523afe63af7002d"
+        revision: "2549daa189bb3559470a667bddfa6e3afbc428bc"
   end
 
   resource "pyusb" do
