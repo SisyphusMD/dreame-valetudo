@@ -365,7 +365,7 @@ Generated nightly from the primary Forgejo; do not edit. `json/` holds the full 
 | 359 | pull | closed | [fix(recon): leave a failed pull's state after a Ctrl-C or USB drop mid-pull, and bench it](items/0359-fix-recon-leave-a-failed-pull-s-state-after-a-ctrl-c-or-usb-.md) |
 | 360 | issue | open | [A refresh marker left by the old Ctrl-C bug may keep an intact recovery capture refused](items/0360-a-refresh-marker-left-by-the-old-ctrl-c-bug-may-keep-an-inta.md) |
 | 361 | pull | closed | [chore(deps): update ubuntu-26.04-current:26.04 docker digest to 2431ef4](items/0361-chore-deps-update-ubuntu-26-04-current-26-04-docker-digest-t.md) |
-| 362 | pull | open | [chore(deps): update quay.io/pypa/manylinux_2_28 docker tag to v2026.12.11-1](items/0362-chore-deps-update-quay-io-pypa-manylinux-2-28-docker-tag-to-.md) |
+| 362 | pull | open | [chore(deps): update quay.io/pypa/manylinux_2_28 docker tag to v2026.12.19-1](items/0362-chore-deps-update-quay-io-pypa-manylinux-2-28-docker-tag-to-.md) |
 | 363 | pull | closed | [chore(deps): update ubuntu-26.04-current:26.04 docker digest to a8417de](items/0363-chore-deps-update-ubuntu-26-04-current-26-04-docker-digest-t.md) |
 | 364 | pull | closed | [chore(deps): update opensuse-leap-16-current:16.0 docker digest to d6beaaf](items/0364-chore-deps-update-opensuse-leap-16-current-16-0-docker-diges.md) |
 | 365 | pull | closed | [ci: queue PR check runs instead of cancelling them](items/0365-ci-queue-pr-check-runs-instead-of-cancelling-them.md) |
@@ -390,4 +390,9 @@ Generated nightly from the primary Forgejo; do not edit. `json/` holds the full 
 | 384 | pull | closed | [chore(deps): update ubuntu-22.04-compat:22.04 docker digest to a0b7167](items/0384-chore-deps-update-ubuntu-22-04-compat-22-04-docker-digest-to.md) |
 | 385 | pull | closed | [chore(deps): update ubuntu-22.04-compat:22.04 docker digest to bac26e1](items/0385-chore-deps-update-ubuntu-22-04-compat-22-04-docker-digest-to.md) |
 | 386 | pull | closed | [chore(deps): update ubuntu-22.04-compat:22.04 docker digest to f8094bc](items/0386-chore-deps-update-ubuntu-22-04-compat-22-04-docker-digest-to.md) |
-| 387 | pull | open | [chore(deps): update dependency mypy to v2.5.0](items/0387-chore-deps-update-dependency-mypy-to-v2-5-0.md) |
+| 387 | pull | closed | [chore(deps): update dependency mypy to v2.5.0](items/0387-chore-deps-update-dependency-mypy-to-v2-5-0.md) |
+| 388 | pull | closed | [chore(deps): update dependency ruff to v0.17.8](items/0388-chore-deps-update-dependency-ruff-to-v0-17-8.md) |
+| 389 | pull | closed | [chore(deps): update debian-12-compat:12-slim docker digest to 8fc2319](items/0389-chore-deps-update-debian-12-compat-12-slim-docker-digest-to-.md) |
+| 390 | pull | closed | [chore(deps): update debian-13-current:13-slim docker digest to 353279d](items/0390-chore-deps-update-debian-13-current-13-slim-docker-digest-to.md) |
+| 391 | pull | closed | [chore(deps): update https://github.com/linux-sunxi/sunxi-tools digest to 2549daa](items/0391-chore-deps-update-https-github-com-linux-sunxi-sunxi-tools-d.md) |
+| 392 | pull | closed | [chore(deps): update debian-13-current:13-slim docker digest to faa19aa](items/0392-chore-deps-update-debian-13-current-13-slim-docker-digest-to.md) |

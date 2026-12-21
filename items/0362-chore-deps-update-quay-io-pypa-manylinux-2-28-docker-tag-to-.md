@@ -1,4 +1,4 @@
-# #362 chore(deps): update quay.io/pypa/manylinux_2_28 docker tag to v2026.12.11-1
+# #362 chore(deps): update quay.io/pypa/manylinux_2_28 docker tag to v2026.12.19-1
 
 - Kind: pull, state: open, by renovate, created 2026-12-01T22:05:21-08:00
 - Labels: none; milestone: none
@@ -8,7 +8,7 @@ This PR contains the following updates:
 
 | Package | Update | Change |
 |---|---|---|
-| quay.io/pypa/manylinux_2_28 | minor | `2026.11.14-1` → `2026.12.11-1` |
+| quay.io/pypa/manylinux_2_28 | minor | `2026.11.14-1` → `2026.12.19-1` |
 
 Held for hand review: the glibc floor check runs in CI, but no check encodes judgement about the toolchain change itself.
 
@@ -38,13 +38,13 @@ Held for hand review: the glibc floor check runs in CI, but no check encodes jud
 Refs #294: standing issue for dependency updates.
 
 No tests: dependency pins and their generated files are checked by the existing build and test jobs.
-<!--renovate-debug:eyJjcmVhdGVkSW5WZXIiOiI0NS4xMS4yIiwibGFiZWxzIjpbImRvY2tlciIsIm1pbm9yLXVwZGF0ZSJdLCJ0YXJnZXRCcmFuY2giOiJtYWluIiwidXBkYXRlZEluVmVyIjoiNDUuMzAuMSJ9-->
+<!--renovate-debug:eyJjcmVhdGVkSW5WZXIiOiI0NS4xMS4yIiwibGFiZWxzIjpbImRvY2tlciIsIm1pbm9yLXVwZGF0ZSJdLCJ0YXJnZXRCcmFuY2giOiJtYWluIiwidXBkYXRlZEluVmVyIjoiNDUuNDMuMyJ9-->
 
 
 ## forgejo-actions, 2026-12-01T22:12:04-08:00
 
 <!-- ai-review -->
-**AI review** of `079db0f288`: Renovate dependency pin update is minimal, references the standing issue, and the no-tests justification is valid; no blocking or suggestion findings.
+**AI review** of `2c5b9b02a3`: The PR is a standard Renovate dependency update for a Docker image used in the build process. It correctly references the standing issue for dependency updates and provides a valid justification for not adding new tests, as the existing CI pipeline will validate the build with the updated image.
 
 No findings.
 

@@ -1,8 +1,8 @@
 # #387 chore(deps): update dependency mypy to v2.5.0
 
-- Kind: pull, state: open, by renovate, created 2026-12-16T08:08:05-08:00
-- Labels: merge-queue, mq/waiting; milestone: none
-- renovate/mypy-2.x -> main, merged: False
+- Kind: pull, state: closed, by renovate, created 2026-12-16T08:08:05-08:00
+- Labels: merge-queue; milestone: none
+- refs/pull/387/head -> main, merged: True
 
 This PR contains the following updates:
 
@@ -58,7 +58,7 @@ No tests: dependency pins and their generated files are checked by the existing 
 ## forgejo-actions, 2026-12-16T08:09:16-08:00
 
 <!-- ai-review -->
-**AI review** of `90a364bfcf`: Renovate minor bump of mypy 2.4.1 → 2.5.0, applied consistently to the four workflow toolchain literals, the pinned dev group in pyproject.toml, and a regenerated uv.lock (mypy plus its transitive deps librt and mypy-extensions). The change is exactly what the standing dependency-updates issue #294 covers, the lockfile churn is generated and necessary for the pinned-toolchain test to stay green, and the `No tests:` reason holds because the existing pin-consistency test and CI type-check job exercise the bump.
+**AI review** of `2183449172`: Clean Renovate minor-update bumping mypy 2.4.1→2.5.0 across pyproject.toml, uv.lock, and the four workflow literals; transitive deps (librt, mypy-extensions) update accordingly. All changes serve the single dependency update and reference the standing issue #294.
 
 No findings.
 

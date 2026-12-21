@@ -10,8 +10,7 @@ This issue lists Renovate updates and detected dependencies. Read the [Dependenc
 The following updates have all been created. To force a retry/rebase of any, click on a checkbox below.
 
  - [ ] <!-- rebase-branch=renovate/quay.io-pypa-manylinux_2_28-2026.11.x -->[chore(deps): update quay.io/pypa/manylinux_2_28 docker tag to v2026.11.27-1](pulls/316)
- - [ ] <!-- rebase-branch=renovate/mypy-2.x -->[chore(deps): update dependency mypy to v2.5.0](pulls/387)
- - [ ] <!-- rebase-branch=renovate/quay.io-pypa-manylinux_2_28-2026.x -->[chore(deps): update quay.io/pypa/manylinux_2_28 docker tag to v2026.12.11-1](pulls/362)
+ - [ ] <!-- rebase-branch=renovate/quay.io-pypa-manylinux_2_28-2026.x -->[chore(deps): update quay.io/pypa/manylinux_2_28 docker tag to v2026.12.19-1](pulls/362)
  - [ ] <!-- rebase-all-open-prs -->**Click on this checkbox to rebase all open PRs at once**
 
 ## Detected Dependencies
@@ -204,8 +203,8 @@ The following updates have all been created. To force a retry/rebase of any, cli
  - `pytest ==9.2.0`
  - `pytest-cov ==7.1.0`
  - `pyyaml ==6.0.5`
- - `ruff ==0.17.7`
- - `mypy ==2.4.1` → [Updates: `==2.5.0`]
+ - `ruff ==0.17.8`
+ - `mypy ==2.5.0`
 
 </details>
 
@@ -223,8 +222,8 @@ The following updates have all been created. To force a retry/rebase of any, cli
 
 <details><summary>.forgejo/workflows/macos.yml (4)</summary>
 
- - `ruff 0.17.7`
- - `mypy 2.4.1` → [Updates: `2.5.0`]
+ - `ruff 0.17.8`
+ - `mypy 2.5.0`
  - `pytest 9.2.0`
  - `pyyaml 6.0.5`
 
@@ -232,8 +231,8 @@ The following updates have all been created. To force a retry/rebase of any, cli
 
 <details><summary>.forgejo/workflows/prerelease.yml (5)</summary>
 
- - `ruff 0.17.7`
- - `mypy 2.4.1` → [Updates: `2.5.0`]
+ - `ruff 0.17.8`
+ - `mypy 2.5.0`
  - `pytest 9.2.0`
  - `pytest-cov 7.1.0`
  - `pyyaml 6.0.5`
@@ -250,8 +249,8 @@ The following updates have all been created. To force a retry/rebase of any, cli
 
 <details><summary>.forgejo/workflows/release.yml (5)</summary>
 
- - `ruff 0.17.7`
- - `mypy 2.4.1` → [Updates: `2.5.0`]
+ - `ruff 0.17.8`
+ - `mypy 2.5.0`
  - `pytest 9.2.0`
  - `pytest-cov 7.1.0`
  - `pyyaml 6.0.5`
@@ -260,12 +259,12 @@ The following updates have all been created. To force a retry/rebase of any, cli
 
 <details><summary>.forgejo/workflows/tests.yml (8)</summary>
 
- - `ruff 0.17.7`
- - `mypy 2.4.1` → [Updates: `2.5.0`]
+ - `ruff 0.17.8`
+ - `mypy 2.5.0`
  - `pytest 9.2.0`
  - `pytest-cov 7.1.0`
  - `pyyaml 6.0.5`
- - `ruff 0.17.7`
+ - `ruff 0.17.8`
  - `pytest 9.2.0`
  - `pyyaml 6.0.5`
 
@@ -273,8 +272,8 @@ The following updates have all been created. To force a retry/rebase of any, cli
 
 <details><summary>.forgejo/workflows/tests.yml (9)</summary>
 
- - `debian-12-compat 12-slim@sha256:e67eeead736ff7bbe258ef088bff683635c561b1fcfefad0806c1df4ab49ce0e`
- - `debian-13-current 13-slim@sha256:8aa5a7bf5a1955bddbe7d74fcdd0b91ab30e74362a8b73af672b0481b35b44a0`
+ - `debian-12-compat 12-slim@sha256:8fc23199a66929a35c183c2592c022cd5a99f07fd512fc0e1b9cee4b7329fe2c`
+ - `debian-13-current 13-slim@sha256:faa19aad47c2bab02ff384beff2e98af8a452d6a089015a639b502e123d48979`
  - `ubuntu-22.04-compat 22.04@sha256:f8094bc50f643efc04935a4bc01e4050c7e117cfaefc6653c8215aa876f7762f`
  - `ubuntu-26.04-current 26.04@sha256:a8417def3fc37c2d8cf513fe69ef871d415a45a27847779fae461c5047710edd`
  - `fedora-43-compat 43@sha256:f01112b9a1f1d0504ad962d9adfa401425033f8ab067e0a821904ebdde5b8ca5`
@@ -293,8 +292,8 @@ The following updates have all been created. To force a retry/rebase of any, cli
 
 <details><summary>packaging/install-smoke.Dockerfile (11)</summary>
 
- - `debian-13-current 13-slim@sha256:8aa5a7bf5a1955bddbe7d74fcdd0b91ab30e74362a8b73af672b0481b35b44a0`
- - `debian-12-compat 12-slim@sha256:e67eeead736ff7bbe258ef088bff683635c561b1fcfefad0806c1df4ab49ce0e`
+ - `debian-13-current 13-slim@sha256:faa19aad47c2bab02ff384beff2e98af8a452d6a089015a639b502e123d48979`
+ - `debian-12-compat 12-slim@sha256:8fc23199a66929a35c183c2592c022cd5a99f07fd512fc0e1b9cee4b7329fe2c`
  - `ubuntu-22.04-compat 22.04@sha256:f8094bc50f643efc04935a4bc01e4050c7e117cfaefc6653c8215aa876f7762f`
  - `ubuntu-26.04-current 26.04@sha256:a8417def3fc37c2d8cf513fe69ef871d415a45a27847779fae461c5047710edd`
  - `rocky-10-current 10@sha256:d24beedc58f79b9e0e9289fedaa4fcbcbe692b1438883a86f177fd7c51053ca8`
@@ -328,7 +327,7 @@ The following updates have all been created. To force a retry/rebase of any, cli
 
 <details><summary>packaging/release-pins.env (3)</summary>
 
- - `quay.io/pypa/manylinux_2_28 2026.11.14-1@sha256:834a11a02642a46e580b62f25f5b04588355092c8677eaf0393e3ea1997001a3` → [Updates: `2026.11.27-1`, `2026.12.11-1`]
+ - `quay.io/pypa/manylinux_2_28 2026.11.14-1@sha256:834a11a02642a46e580b62f25f5b04588355092c8677eaf0393e3ea1997001a3` → [Updates: `2026.11.27-1`, `2026.12.19-1`]
  - `goreleaser/nfpm v2.49.2@sha256:e99e1949b642d2062086ad5d26e83259ff063ee5e05d7dfec2d031af6d3e9c61`
  - `ubuntu-26.04-current 26.04@sha256:a8417def3fc37c2d8cf513fe69ef871d415a45a27847779fae461c5047710edd`
 
@@ -359,7 +358,7 @@ The following updates have all been created. To force a retry/rebase of any, cli
 
 <details><summary>src/dreame_valetudo/constants.py (1)</summary>
 
- - `https://github.com/linux-sunxi/sunxi-tools master@60191637fffdfac08cdf5dbe5523afe63af7002d`
+ - `https://github.com/linux-sunxi/sunxi-tools master@2549daa189bb3559470a667bddfa6e3afbc428bc`
 
 </details>
 
