@@ -396,3 +396,4 @@ Generated nightly from the primary Forgejo; do not edit. `json/` holds the full 
 | 390 | pull | closed | [chore(deps): update debian-13-current:13-slim docker digest to 353279d](items/0390-chore-deps-update-debian-13-current-13-slim-docker-digest-to.md) |
 | 391 | pull | closed | [chore(deps): update https://github.com/linux-sunxi/sunxi-tools digest to 2549daa](items/0391-chore-deps-update-https-github-com-linux-sunxi-sunxi-tools-d.md) |
 | 392 | pull | closed | [chore(deps): update debian-13-current:13-slim docker digest to faa19aa](items/0392-chore-deps-update-debian-13-current-13-slim-docker-digest-to.md) |
+| 393 | pull | closed | [chore(deps): update opensuse-leap-16-current:16.0 docker digest to 709fcfb](items/0393-chore-deps-update-opensuse-leap-16-current-16-0-docker-diges.md) |

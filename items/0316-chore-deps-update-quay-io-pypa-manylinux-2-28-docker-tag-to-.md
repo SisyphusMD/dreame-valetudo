@@ -25,7 +25,7 @@ Held for hand review: the glibc floor check runs in CI, but no check encodes jud
 
 🚦 **Automerge**: Disabled by config. Please merge this manually once you are satisfied.
 
-♻ **Rebasing**: Whenever PR is behind base branch, or you tick the rebase/retry checkbox.
+♻ **Rebasing**: Whenever PR becomes conflicted, or you tick the rebase/retry checkbox.
 
 🔕 **Ignore**: Close this PR and you won't be reminded about this update again.
 
@@ -38,13 +38,13 @@ Held for hand review: the glibc floor check runs in CI, but no check encodes jud
 Refs #294: standing issue for dependency updates.
 
 No tests: dependency pins and their generated files are checked by the existing build and test jobs.
-<!--renovate-debug:eyJjcmVhdGVkSW5WZXIiOiI0NC4yNTcuNiIsInVwZGF0ZWRJblZlciI6IjQ0LjI2MC4zIiwidGFyZ2V0QnJhbmNoIjoibWFpbiIsImxhYmVscyI6WyJkb2NrZXIiLCJwYXRjaC11cGRhdGUiXX0=-->
+<!--renovate-debug:eyJjcmVhdGVkSW5WZXIiOiI0NC4yNTcuNiIsImxhYmVscyI6WyJkb2NrZXIiLCJwYXRjaC11cGRhdGUiXSwidGFyZ2V0QnJhbmNoIjoibWFpbiIsInVwZGF0ZWRJblZlciI6IjQ1LjQ4LjUifQ==-->
 
 
 ## forgejo-actions, 2026-11-20T23:03:46-08:00
 
 <!-- ai-review -->
-**AI review** of `d13b2ed984`: Standard Renovate patch update to the manylinux Docker image pin, correctly referencing the standing dependency-updates issue and justified with a valid 'No tests' reason. No problems found.
+**AI review** of `393c079f82`: Single-line Renovate dependency bump of the manylinux_2_28 Docker image tag and digest in packaging/release-pins.env, referencing the standing issue #294. The change is minimal, correctly updates both tag and digest, and is exercised by existing CI build/integration jobs.
 
 No findings.
 
