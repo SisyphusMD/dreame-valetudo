@@ -365,7 +365,7 @@ Generated nightly from the primary Forgejo; do not edit. `json/` holds the full 
 | 359 | pull | closed | [fix(recon): leave a failed pull's state after a Ctrl-C or USB drop mid-pull, and bench it](items/0359-fix-recon-leave-a-failed-pull-s-state-after-a-ctrl-c-or-usb-.md) |
 | 360 | issue | open | [A refresh marker left by the old Ctrl-C bug may keep an intact recovery capture refused](items/0360-a-refresh-marker-left-by-the-old-ctrl-c-bug-may-keep-an-inta.md) |
 | 361 | pull | closed | [chore(deps): update ubuntu-26.04-current:26.04 docker digest to 2431ef4](items/0361-chore-deps-update-ubuntu-26-04-current-26-04-docker-digest-t.md) |
-| 362 | pull | open | [chore(deps): update quay.io/pypa/manylinux_2_28 docker tag to v2026.12.19-1](items/0362-chore-deps-update-quay-io-pypa-manylinux-2-28-docker-tag-to-.md) |
+| 362 | pull | open | [chore(deps): update quay.io/pypa/manylinux_2_28 docker tag to v2026.12.24-1](items/0362-chore-deps-update-quay-io-pypa-manylinux-2-28-docker-tag-to-.md) |
 | 363 | pull | closed | [chore(deps): update ubuntu-26.04-current:26.04 docker digest to a8417de](items/0363-chore-deps-update-ubuntu-26-04-current-26-04-docker-digest-t.md) |
 | 364 | pull | closed | [chore(deps): update opensuse-leap-16-current:16.0 docker digest to d6beaaf](items/0364-chore-deps-update-opensuse-leap-16-current-16-0-docker-diges.md) |
 | 365 | pull | closed | [ci: queue PR check runs instead of cancelling them](items/0365-ci-queue-pr-check-runs-instead-of-cancelling-them.md) |
