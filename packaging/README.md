@@ -127,17 +127,7 @@ from one).
    the Forgejo tap. The documented Homebrew command fetches from Forgejo, and the tap also mirrors to GitHub.
 2. **Secrets.**
 
-   On Forgejo (`…/SisyphusMD/dreame-valetudo` → Settings → Actions → Secrets):
-
-   | Secret | What it is |
-   |---|---|
-   | `CLUSTER_FORGEJO_REPO_WRITE_PAT` | Forgejo PAT, `write:repository` scoped to `dreame-valetudo` (release branch and tag, and create/append the Forgejo release). |
-   | `NAS_FORGEJO_REPO_WRITE_PAT` | PAT on the NAS Forgejo, repo write (the NAS release and every asset appended to it). |
-| `CLUSTER_FORGEJO_REGISTRY_PUSH_PAT` | `publish` | Package-registry write on the cluster instance. Separate from the repo PAT: the registry is a different blast radius, and it is the one credential that can overwrite what subscribers install. Org-scoped. |
-| `GPG_SIGNING_KEY` | `publish` | The namespace signing key's private half (`CCE50015D058E9BF`), shared with the sibling project because the registry groups packages by OWNER — a per-project key would buy no isolation. `publish` FAILS CLOSED without it rather than shipping unsigned packages. Org-scoped. |
-| `PYPI_API_TOKEN` | `publish` | Uploads the sdist and wheel. Project-scoped by PyPI, so the sibling's token cannot be reused. **Not yet set:** the `pypi` job skips with a warning until it exists, and the Homebrew formula keeps building from the release asset until the first upload succeeds. |
-   | `GH_REPO_WRITE_PAT` | GitHub PAT, Contents: read & write (create the GitHub release). Same PAT as the GitHub push-mirror. |
-   | `CLUSTER_FORGEJO_TAP_WRITE_PAT` | Forgejo PAT, `write:repository` scoped to `homebrew-tap` (the `homebrew-tap` job submits the updated formula for review — the stable formula for a stable tag, the `dreame-valetudo-rc` formula for a prerelease tag). |
+   Set the ones listed under [Secrets](#secrets) on Forgejo.
 
    Also org-scoped on Forgejo, for `release-macos.yml`: the macOS `.pkg` signing set (Apple Developer
    certs/keys): `MACOS_APP_CERT_P12`, `MACOS_INSTALLER_CERT_P12`, `MACOS_CERT_PASSWORD`,
@@ -227,21 +217,23 @@ GitHub-hosted runners they existed for.
 
 ## Secrets
 
-Derived from the workflows, not maintained by hand — if this list and
-`grep -rhoE 'secrets\.[A-Z0-9_]+' .forgejo/workflows .github/workflows` disagree, the workflows are
-right. Structure mirrors whiskerless's equivalent section so the two are readable side by side.
+`tests/python/test_secrets_table.py` checks the names and the "Used by" column against the
+workflows. If they disagree, the workflows are right. Structure mirrors whiskerless's equivalent section so the two are readable side by side.
 
 ### On Forgejo (`forgejo.bryantserver.com/SisyphusMD/dreame-valetudo` → Settings → Actions → Secrets)
 
 | Secret | Used by | What it is |
 |---|---|---|
-| `CLUSTER_FORGEJO_REPO_WRITE_PAT` | `release`, `prerelease`, `publish`, `prune-rcs` | Repo-write PAT on the cluster instance: opens the release PR, pushes the tag, creates releases, prunes superseded candidates. |
-| `CLUSTER_FORGEJO_TAP_WRITE_PAT` | `publish` | Separate PAT scoped to `SisyphusMD/homebrew-tap`. Deliberately not the repo PAT: the tap is a different blast radius. |
-| `NAS_FORGEJO_REPO_WRITE_PAT` | `publish`, `prune-rcs` | The same two operations against the NAS instance. |
+| `CLUSTER_FORGEJO_REPO_WRITE_PAT` | `release`, `prerelease`, `publish`, `prune-rcs`, `bottles`, `publish-release`, `release-arm64`, `release-macos` | Forgejo PAT on the cluster instance, `write:repository` scoped to `dreame-valetudo`: opens the release PR, pushes the tag, creates releases, prunes superseded candidates. |
+| `NAS_FORGEJO_REPO_WRITE_PAT` | `publish`, `prune-rcs`, `bottles`, `release-arm64`, `release-macos`, `tap-bottles` | The same two operations against the NAS instance. |
 | `PYPI_API_TOKEN` | `publish` | PyPI API token (`pypi-…`), named `dreame-valetudo-forgejo-ci` and **scoped to this project**, not the account — the sibling's token cannot be reused and a broader one has no business on a self-hosted runner. PyPI accepts OIDC only from GitHub Actions, GitLab.com, Google Cloud and ActiveState, so a token is the only option that keeps publishing on Forgejo; see the rejection rationale in project-rules's VARIANCE.md. |
-| `CLUSTER_FORGEJO_TAP_WRITE_PAT` | `publish`, `tap-bottles` | Forgejo PAT with write access to `SisyphusMD/homebrew-tap`, so the submit jobs can open formula and bottle PRs. Held at the **org** level, not on this repo — the same credential the sibling uses for the same tap. A repo-level copy shadows the org one, which is a second place a tap-write credential lives for no benefit. |
+| `CLUSTER_FORGEJO_TAP_WRITE_PAT` | `publish`, `tap-bottles` | Forgejo PAT, `write:repository` scoped to `SisyphusMD/homebrew-tap`, so the submit jobs can open formula and bottle PRs. Deliberately not the repo PAT: the tap is a different blast radius. Held at the **org** level, not on this repo — the same credential the sibling uses for the same tap. A repo-level copy shadows the org one, which is a second place a tap-write credential lives for no benefit. |
 | `GH_REPO_WRITE_PAT` | `publish`, `release-arm64`, `release-macos`, `bottles`, `prune-rcs` | GitHub PAT, Contents: read & write: creates the GitHub release and appends every asset to it. Same PAT used as the GitHub push-mirror password. |
-| `GH_REPO_READ_PAT` | `prerelease`, `release`, `publish`, `install-matrix` | **Required.** GitHub PAT with **no scopes** — read-only public data. Used by the republish guard, the tag's mirror confirmation and the install-matrix wait, all of which refuse to call GitHub unauthenticated: 60 requests/hour per IP is shared with everything else leaving this network, so an optional token answers 403 instead of answering. Held at the SisyphusMD org level, shared with the sibling. |
+| `GH_REPO_READ_PAT` | `prerelease`, `publish`, `install-matrix`, `publish-release` | **Required.** GitHub PAT with **no scopes** — read-only public data. Used by the republish guard, the tag's mirror confirmation and the install-matrix wait, all of which refuse to call GitHub unauthenticated: 60 requests/hour per IP is shared with everything else leaving this network, so an optional token answers 403 instead of answering. Held at the SisyphusMD org level, shared with the sibling. |
+| `CLUSTER_FORGEJO_REGISTRY_PUSH_PAT` | `publish`, `prune-rcs` | Package-registry write on the cluster instance. Separate from the repo PAT: the registry is a different blast radius, and it is the one credential that can overwrite what subscribers install. Org-scoped. |
+| `GPG_SIGNING_KEY` | `publish`, `release-arm64` | The namespace signing key's private half (`CCE50015D058E9BF`), shared with the sibling project because the registry groups packages by OWNER — a per-project key would buy no isolation. `publish` FAILS CLOSED without it rather than shipping unsigned packages. Org-scoped. |
+| `PROJECT_RULES_TOKEN` | `ci`, `ai-review`, `issue-archive` | Read-only on `SisyphusMD/.project-rules`, the owner's settings for the shared CI jobs, AI review and issue archive, which fail without it. Held at the **org** level. |
+| `ISSUE_READ_TOKEN` | `ci`, `ai-review` | Read-only on issues, so the issue-link check and the AI review can read an issue in another private repo. **Not set, and not needed:** in a public repo the shared jobs never use it, so a private issue's title cannot reach a public log. |
 
 ### Apple signing (org-scoped on Forgejo, read only by `release-macos.yml`)
 
