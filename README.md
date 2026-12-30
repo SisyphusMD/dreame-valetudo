@@ -398,3 +398,4 @@ Generated nightly from the primary Forgejo; do not edit. `json/` holds the full 
 | 392 | pull | closed | [chore(deps): update debian-13-current:13-slim docker digest to faa19aa](items/0392-chore-deps-update-debian-13-current-13-slim-docker-digest-to.md) |
 | 393 | pull | closed | [chore(deps): update opensuse-leap-16-current:16.0 docker digest to 709fcfb](items/0393-chore-deps-update-opensuse-leap-16-current-16-0-docker-diges.md) |
 | 394 | pull | closed | [chore(deps): update opensuse-leap-16-current:16.0 docker digest to 3e90b7e](items/0394-chore-deps-update-opensuse-leap-16-current-16-0-docker-diges.md) |
+| 395 | pull | closed | [chore(deps): update opensuse-leap-16-current:16.0 docker digest to 734e603](items/0395-chore-deps-update-opensuse-leap-16-current-16-0-docker-diges.md) |
