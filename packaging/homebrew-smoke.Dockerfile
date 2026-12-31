@@ -7,10 +7,19 @@ FROM homebrew/brew:latest@sha256:b0072bfdebf5934ae24b93b44a1928a88057399b3283ffa
 # The image also ships an apt source for the GitHub CLI whose signing key is baked in at image
 # build time. When GitHub rotates that key, `apt-get update` refuses the whole index and nothing
 # installs — for a repository this smoke never uses. Dropped rather than re-keyed: gh plays no
-# part here, and fetching a fresh keyring would trade one stale pin for a live network trust.
+# part here, and fetching a fresh keyring would trade one stale pin for a live network trust. Every
+# other added source goes with it (today git's, on Launchpad): python3 comes from Ubuntu's own list,
+# /etc/apt/sources.list, and an outage of a source nothing here uses would fail the refresh below.
+#
+# Refresh and install are retried together: Ubuntu's servers now and then serve an index that does
+# not match its files, and an install tried again on that index fails the same way. Error-Mode makes
+# a partly failed refresh an error; apt otherwise only warns about some of them.
 USER root
-RUN rm -f /etc/apt/sources.list.d/github-cli.list \
-  && apt-get update -qq && apt-get install -y -qq --no-install-recommends python3 && rm -rf /var/lib/apt/lists/*
+COPY packaging/retry.sh /retry
+RUN rm -f /etc/apt/sources.list.d/*.list \
+  && printf '%s\n' 'Acquire::Retries "3";' 'APT::Update::Error-Mode "any";' > /etc/apt/apt.conf.d/99retries \
+  && /retry 5 sh -c 'apt-get update -qq && apt-get install -y -qq --no-install-recommends python3' \
+  && rm -rf /var/lib/apt/lists/*
 USER linuxbrew
 
 WORKDIR /work
