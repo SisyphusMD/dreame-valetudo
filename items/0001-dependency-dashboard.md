@@ -280,7 +280,7 @@ The following updates have all been created. To force a retry/rebase of any, cli
  - `fedora-44-current 44@sha256:15da97ed9aa94dd3d92c3925eb89520f6c80e07ea7ee24cba848d1f8b6912b3e`
  - `rocky-8-compat 8@sha256:e8a49c5403b687db05d4d67333fa45808fbe74f36e683cec7abb1f7d0f2338c6`
  - `rocky-10-current 10@sha256:d24beedc58f79b9e0e9289fedaa4fcbcbe692b1438883a86f177fd7c51053ca8`
- - `opensuse-leap-16-current 16.0@sha256:734e603273dd69da995c4f5cb74df6e79d093ded7b5df4240be19a2892f961d5`
+ - `opensuse-leap-16-current 16.0@sha256:b94821957cddbf502a3fbdccc750fe5d8e5cdf939b21d519af7f39e6b6de03f8`
 
 </details>
 
@@ -301,7 +301,7 @@ The following updates have all been created. To force a retry/rebase of any, cli
  - `fedora-44-current 44@sha256:15da97ed9aa94dd3d92c3925eb89520f6c80e07ea7ee24cba848d1f8b6912b3e`
  - `fedora-43-compat 43@sha256:f01112b9a1f1d0504ad962d9adfa401425033f8ab067e0a821904ebdde5b8ca5`
  - `homebrew/brew latest@sha256:b0072bfdebf5934ae24b93b44a1928a88057399b3283ffa0177bb86084fdedfd`
- - `opensuse-leap-16-current 16.0@sha256:734e603273dd69da995c4f5cb74df6e79d093ded7b5df4240be19a2892f961d5`
+ - `opensuse-leap-16-current 16.0@sha256:b94821957cddbf502a3fbdccc750fe5d8e5cdf939b21d519af7f39e6b6de03f8`
  - `opensuse-leap-15.6-compat 15.6@sha256:79be7751205ea84559990fb76b1bec71e38d6fad41c70a4f6c921b803b58f421`
 
 </details>

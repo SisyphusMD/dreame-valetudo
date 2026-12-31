@@ -342,7 +342,7 @@ Generated nightly from the primary Forgejo; do not edit. `json/` holds the full 
 | 336 | pull | closed | [chore(gate): call the shared gate and AI review workflows](items/0336-chore-gate-call-the-shared-gate-and-ai-review-workflows.md) |
 | 337 | pull | closed | [ci: map PROJECT_RULES_TOKEN into the shared jobs](items/0337-ci-map-project-rules-token-into-the-shared-jobs.md) |
 | 338 | pull | closed | [fix(fel): load the FSBL and payload over libusb instead of sunxi-fel](items/0338-fix-fel-load-the-fsbl-and-payload-over-libusb-instead-of-sun.md) |
-| 339 | issue | open | [docs(packaging): Secrets table is missing PROJECT_RULES_TOKEN and ISSUE_READ_TOKEN](items/0339-docs-packaging-secrets-table-is-missing-project-rules-token-.md) |
+| 339 | issue | closed | [docs(packaging): Secrets table is missing PROJECT_RULES_TOKEN and ISSUE_READ_TOKEN](items/0339-docs-packaging-secrets-table-is-missing-project-rules-token-.md) |
 | 340 | issue | closed | [Call project-rules' shared issue-archive workflow](items/0340-call-project-rules-shared-issue-archive-workflow.md) |
 | 341 | pull | closed | [chore(ci): call the shared issue-archive workflow](items/0341-chore-ci-call-the-shared-issue-archive-workflow.md) |
 | 342 | issue | closed | [test: the README stable-outage check fails every rc cut](items/0342-test-the-readme-stable-outage-check-fails-every-rc-cut.md) |
@@ -399,3 +399,7 @@ Generated nightly from the primary Forgejo; do not edit. `json/` holds the full 
 | 393 | pull | closed | [chore(deps): update opensuse-leap-16-current:16.0 docker digest to 709fcfb](items/0393-chore-deps-update-opensuse-leap-16-current-16-0-docker-diges.md) |
 | 394 | pull | closed | [chore(deps): update opensuse-leap-16-current:16.0 docker digest to 3e90b7e](items/0394-chore-deps-update-opensuse-leap-16-current-16-0-docker-diges.md) |
 | 395 | pull | closed | [chore(deps): update opensuse-leap-16-current:16.0 docker digest to 734e603](items/0395-chore-deps-update-opensuse-leap-16-current-16-0-docker-diges.md) |
+| 396 | pull | closed | [docs(packaging): list every secret once and test it against the workflows (two were missing, #339)](items/0396-docs-packaging-list-every-secret-once-and-test-it-against-th.md) |
+| 397 | pull | closed | [chore(deps): update opensuse-leap-16-current:16.0 docker digest to b948219](items/0397-chore-deps-update-opensuse-leap-16-current-16-0-docker-diges.md) |
+| 398 | issue | closed | [A failed macOS scope job lets a pull request merge without its macOS tests](items/0398-a-failed-macos-scope-job-lets-a-pull-request-merge-without-i.md) |
+| 399 | pull | closed | [ci(macos): run the required macOS jobs when the scope job fails (a skipped required check lets a merge through untested, #398)](items/0399-ci-macos-run-the-required-macos-jobs-when-the-scope-job-fail.md) |
