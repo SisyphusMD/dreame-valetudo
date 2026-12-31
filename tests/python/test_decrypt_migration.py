@@ -7,9 +7,13 @@ from __future__ import annotations
 
 import gzip
 import hashlib
+import json
+import os
 import random
 import stat
 import types
+import warnings
+import zipfile
 from pathlib import Path
 
 import pytest
@@ -17,7 +21,17 @@ from conftest import ScriptedConsole
 
 from dreame_valetudo import dust_decrypt
 from dreame_valetudo import migrate as M
+from dreame_valetudo.constants import RECOVERY_DUMP_NAMES
 from dreame_valetudo.dust_decrypt import PERIOD, xor_stream
+from dreame_valetudo.recovery import (
+    PROVENANCE_FILE,
+    RECOVERY_REFRESH_FILE,
+    begin_recovery_refresh,
+    note_recovery_publishing,
+    read_recovery_provenance,
+    write_recovery_provenance,
+)
+from dreame_valetudo.workspace import RECOVERY_BACKUP_ZIP
 
 
 def _keystream() -> bytes:
@@ -425,3 +439,156 @@ def test_refresh_publication_error_keeps_retry_marker_and_cleans_unpublished_tem
     assert "refresh publication is incomplete" in console.text()
     assert (recon / ".decrypt-refresh").is_file()
     assert not list(recon.glob("*.refresh.tmp"))
+
+
+def _captured(env: dict[str, str], *, binding: str = "captured-same-session") -> Path:
+    """A finished capture with provenance, and a marker left by a refresh that replaced nothing."""
+    recon = next(iter(M.robot_dirs(env))) / "recon"
+    _seed_mixed(recon)
+    write_recovery_provenance(
+        recon, config="c", model_key="k", binding=binding, firmware_state="unverified",
+        expected_bytes=(recon / "dustx100.bin").stat().st_size, include_decrypted=False,
+    )
+    begin_recovery_refresh(recon)
+    _zip_dumps(recon)
+    M.Robot(recon.parent).state_set("recon", "config=c model=k backup=obtained")
+    return recon
+
+
+def _zip_dumps(recon: Path) -> None:
+    with zipfile.ZipFile(recon / RECOVERY_BACKUP_ZIP, "w", zipfile.ZIP_DEFLATED) as archive:
+        for name in RECOVERY_DUMP_NAMES:
+            archive.write(recon / f"{name}.bin", f"{name}.bin")
+
+
+@pytest.fixture
+def robot_env(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> dict[str, str]:
+    robot = tmp_path / "robot"
+    (robot / "recon").mkdir(parents=True)
+    monkeypatch.setattr(M, "robot_dirs", lambda env: [robot])
+    return {}
+
+
+@pytest.mark.parametrize("binding", ["captured-same-session", "legacy-user-confirmed"])
+def test_a_refresh_marker_on_an_unchanged_capture_is_dropped(
+    robot_env: dict[str, str], binding: str,
+) -> None:
+    recon = _captured(robot_env, binding=binding)
+    console = ScriptedConsole()
+    M._heal_recon_backups(robot_env, console)
+    assert not (recon / RECOVERY_REFRESH_FILE).exists()
+    assert "no longer blocks it" in console.text()
+    # Once is enough: the next launch has nothing to say.
+    again = ScriptedConsole()
+    M._heal_recon_backups(robot_env, again)
+    assert "no longer blocks it" not in again.text()
+
+
+@pytest.mark.parametrize("name", ["dustx100", "dustx101", "dustx102"])
+def test_a_refresh_marker_on_a_mixed_capture_stays(robot_env: dict[str, str], name: str) -> None:
+    recon = _captured(robot_env)
+    path = recon / f"{name}.bin"
+    data = bytearray(path.read_bytes())
+    data[-1] ^= 1  # same size, so only the hash can tell
+    path.write_bytes(data)
+    M._heal_recon_backups(robot_env, ScriptedConsole())
+    assert (recon / RECOVERY_REFRESH_FILE).exists()
+
+
+@pytest.mark.parametrize("damage", [
+    "no provenance", "unreadable provenance", "no sealed record", "two sealed records",
+    "malformed record", "missing dump", "short dump", "deeply nested provenance", "binary provenance",
+    "zip of another capture", "zip with a member too few", "broken zip", "publishing had begun",
+    "publishing had begun before a new pull", "recon recorded no backup", "unreadable recon state",
+    "recon state cleared", "zip with a member twice", "zip with a member too many", "damaged lzma zip",
+    "marker is a pipe", "zip is a pipe",
+])
+def test_a_refresh_marker_stays_when_the_capture_cannot_be_proven(
+    robot_env: dict[str, str], damage: str,
+) -> None:
+    recon = _captured(robot_env)
+    provenance = recon / PROVENANCE_FILE
+    data = json.loads(provenance.read_text())
+    if damage == "no provenance":
+        provenance.unlink()
+    elif damage == "unreadable provenance":
+        provenance.write_text("{")
+    elif damage == "missing dump":
+        (recon / "dustx102.bin").unlink()
+    elif damage == "deeply nested provenance":
+        provenance.write_text("[" * 200_000)
+    elif damage == "binary provenance":
+        provenance.write_bytes(b"\xff\xfe")
+    elif damage == "zip of another capture":
+        original = (recon / "dustx101.bin").read_bytes()
+        (recon / "dustx101.bin").write_bytes(original[::-1])
+        _zip_dumps(recon)
+        (recon / "dustx101.bin").write_bytes(original)
+    elif damage == "zip with a member too few":
+        with zipfile.ZipFile(recon / RECOVERY_BACKUP_ZIP, "w") as archive:
+            archive.write(recon / "dustx100.bin", "dustx100.bin")
+    elif damage == "broken zip":
+        (recon / RECOVERY_BACKUP_ZIP).write_bytes(b"PK")
+    elif damage == "publishing had begun":
+        note_recovery_publishing(recon)
+    elif damage == "publishing had begun before a new pull":
+        note_recovery_publishing(recon)
+        begin_recovery_refresh(recon)
+    elif damage == "recon recorded no backup":
+        M.Robot(recon.parent).state_set("recon", "config=c model=k backup=missing")
+    elif damage == "recon state cleared":
+        M.Robot(recon.parent).state_clear("recon")
+    elif damage in ("zip with a member twice", "zip with a member too many"):
+        first = "dustx100.bin" if damage == "zip with a member twice" else "extra.bin"
+        with zipfile.ZipFile(recon / RECOVERY_BACKUP_ZIP, "w") as archive:
+            archive.writestr(first, b"another capture")
+            with warnings.catch_warnings():
+                warnings.simplefilter("ignore", UserWarning)
+                for dump in RECOVERY_DUMP_NAMES:
+                    archive.write(recon / f"{dump}.bin", f"{dump}.bin")
+    elif damage == "damaged lzma zip":
+        path = recon / RECOVERY_BACKUP_ZIP
+        with zipfile.ZipFile(path, "w", zipfile.ZIP_LZMA) as archive:
+            for dump in RECOVERY_DUMP_NAMES:
+                archive.write(recon / f"{dump}.bin", f"{dump}.bin")
+        data_bytes = bytearray(path.read_bytes())
+        data_bytes[60:120] = b"\xff" * 60
+        path.write_bytes(data_bytes)
+    elif damage in ("marker is a pipe", "zip is a pipe"):
+        path = recon / (RECOVERY_REFRESH_FILE if damage == "marker is a pipe" else RECOVERY_BACKUP_ZIP)
+        path.unlink()
+        os.mkfifo(path)
+    elif damage == "unreadable recon state":
+        M.Robot(recon.parent).state_set("recon")
+        (recon.parent / "state/recon").write_bytes(b"\xff\xfe")
+    elif damage == "short dump":
+        (recon / "dustx102.bin").write_bytes(b"x")
+    else:
+        if damage == "no sealed record":
+            data["sources"] = {"decrypted": data["sources"]["sealed"]}
+        elif damage == "two sealed records":
+            del data["sources"]["sealed"]["dustx102.bin"]
+        else:
+            data["sources"]["sealed"]["dustx100.bin"] = "x"
+        provenance.write_text(json.dumps(data))
+    M._heal_recon_backups(robot_env, ScriptedConsole())
+    assert (recon / RECOVERY_REFRESH_FILE).exists()
+
+
+def test_a_deeply_nested_provenance_record_is_reported_as_unreadable(tmp_path: Path) -> None:
+    (tmp_path / PROVENANCE_FILE).write_text("[" * 200_000)
+    with pytest.raises(ValueError, match="unreadable"):
+        read_recovery_provenance(tmp_path)
+
+
+def test_a_marker_that_cannot_be_removed_does_not_stop_the_launch(
+    robot_env: dict[str, str], monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    recon = _captured(robot_env)
+
+    def refuse(_path: Path) -> None:
+        raise OSError("read-only")
+
+    monkeypatch.setattr("dreame_valetudo.recovery.remove_private_file", refuse)
+    M._heal_recon_backups(robot_env, ScriptedConsole())
+    assert (recon / RECOVERY_REFRESH_FILE).exists()

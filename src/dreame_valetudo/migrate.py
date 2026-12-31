@@ -38,6 +38,7 @@ from pathlib import Path
 from . import __version__, dust_decrypt, manifest
 from .console import Console, die
 from .constants import LEGACY_ROOT, RECOVERY_DUMP_NAMES
+from .recovery import clear_stale_recovery_refresh
 from .workspace import (
     RECOVERY_BACKUP_ZIP,
     Robot,
@@ -648,8 +649,8 @@ def _rename_legacy_recovery_backup(recon_dir: Path, console: Console) -> None:
 
 def _heal_recon_backups(env: Mapping[str, str], console: Console) -> None:
     """Self-heal invariant (every launch, ONE pass over robots, gaps-only, no version bump): bring
-    each robot's recon disaster-recovery backup current — rename a pre-rename archive forward and
-    decrypt the sealed dumps into a restorable `.dd.gz`. Deliberately NOT a LAYOUTS step: both are
+    each robot's recon disaster-recovery backup current — rename a pre-rename archive forward, drop
+    a refresh marker the capture's own hashes disprove, and decrypt the sealed dumps into a restorable `.dd.gz`. Deliberately NOT a LAYOUTS step: both are
     additive/rename-forward, so an older build only soft-degrades (it re-pulls the backup) rather
     than being unable to read the workspace — bumping the layout version would lock old builds out
     for no real incompatibility. Runs AFTER the structural moves, so it sees each robot dir in its
@@ -657,6 +658,9 @@ def _heal_recon_backups(env: Mapping[str, str], console: Console) -> None:
     for d in robot_dirs(env):
         recon = d / "recon"
         _rename_legacy_recovery_backup(recon, console)
+        if clear_stale_recovery_refresh(Robot(d)):
+            console.info(f"The recovery backup in {recon} matches the fingerprints recorded when it was "
+                         "captured, so an interrupted refresh no longer blocks it.")
         decrypt_recovery_backup(recon, env, console)
 
 

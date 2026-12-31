@@ -881,8 +881,11 @@ def prepare_stock_restore_kit(ctx: Context, *, chunk_bytes: int = RECOVERY_DUMP_
         die("The decrypted recovery generation is incomplete. Re-run the command once the "
             "workspace refresh finishes.")
     if (robot.recon_dir / RECOVERY_REFRESH_FILE).exists():
-        die("The sealed recovery capture has an incomplete replacement generation. Re-run recon "
-            "successfully before building a stock restore kit.")
+        die("The sealed recovery capture has an incomplete replacement generation, and the tool could "
+            "not verify that its files are still the ones first captured. Preserve every file. Re-run "
+            "recon to replace the capture before building a stock restore kit. If recon says this "
+            "robot has firmware-write history, it will not replace it: ask for help before flashing "
+            "anything.")
     decrypted = [robot.recon_dir / f"{name}.dd.gz" for name in RECOVERY_DUMP_NAMES]
     if any(not path.is_file() for path in decrypted):
         sealed = [robot.recon_dir / f"{name}.bin" for name in RECOVERY_DUMP_NAMES]

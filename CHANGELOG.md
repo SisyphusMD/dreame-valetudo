@@ -6,6 +6,7 @@ to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+- A recovery backup that an older version left blocked after a Ctrl-C is usable again. On every start the tool compares it with the fingerprints recorded when it was captured, and unblocks it only if all its files match and no replacement had begun. A robot with firmware-write history had no way out of this before (#360).
 - The macOS checks also run when the job that decides whether they are needed fails. They were skipped then, which let a pull request merge without them (#398).
 - Pull requests merge through the merge queue: label a green PR `merge-queue` and the queue tests it on top of `main` and merges it (#373).
 - CI and both macOS checks run on `gitea-mq/**` pushes, and Renovate labels eligible patch, minor and digest updates `merge-queue` (#371).
