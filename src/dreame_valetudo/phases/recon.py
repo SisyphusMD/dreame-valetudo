@@ -24,6 +24,7 @@ from ..recovery import (
     RECOVERY_REFRESH_FILE,
     begin_recovery_refresh,
     finish_recovery_refresh,
+    note_recovery_publishing,
     write_recovery_provenance,
 )
 from ..session import records_step
@@ -224,10 +225,13 @@ def _saved_backup_state(robot: Robot) -> str:
     match = re.search(r"(?:^|\s)backup=([^\s]+)", marker)
     if match:
         return match.group(1)
+    # The lost record may have said "missing", and clear_stale_recovery_refresh trusts "obtained".
+    if (robot.recon_dir / RECOVERY_REFRESH_FILE).exists():
+        return "missing"
     archive = robot.recon_dir / RECOVERY_BACKUP_ZIP
     dumps = tuple(robot.recon_dir / f"{name}.bin" for name in RECOVERY_DUMP_NAMES)
-    # Deliberately weaker than recovery_backup_valid: this only labels the marker text, it never
-    # gates a flash, so a non-empty file is enough evidence a backup was taken.
+    # Deliberately weaker than recovery_backup_valid: without a refresh marker this only labels the
+    # marker text and never gates a flash, so a non-empty file is enough evidence a backup was taken.
     if ((archive.is_file() and archive.stat().st_size > 0)
             or all(path.is_file() and path.stat().st_size > 0 for path in dumps)):
         return "obtained"
@@ -640,6 +644,7 @@ def _publish_recovery_capture(staging: Path, recon_dir: Path) -> bool:
                 os.fsync(fd)
             finally:
                 os.close(fd)
+        note_recovery_publishing(recon_dir)
     except OSError:
         return False
     except KeyboardInterrupt as exc:

@@ -26,7 +26,12 @@ from dreame_valetudo.phases.recon import (
     _verify_reported_model,
     recon,
 )
-from dreame_valetudo.recovery import PROVENANCE_FILE, RECOVERY_REFRESH_FILE
+from dreame_valetudo.recovery import (
+    PROVENANCE_FILE,
+    RECOVERY_REFRESH_FILE,
+    begin_recovery_refresh,
+    clear_stale_recovery_refresh,
+)
 from dreame_valetudo.run import Result
 from dreame_valetudo.session import hold_workspace_lock, running_run
 from dreame_valetudo.util import sha256_of
@@ -1255,6 +1260,7 @@ def test_ctrl_c_inside_the_publish_renames_keeps_the_mixed_generation_untrusted(
     assert not isinstance(raised.value, recon_module._InterruptedBeforePublish)
     assert (robot.recon_dir / RECOVERY_REFRESH_FILE).exists()
     assert not (robot.recon_dir / RECOVERY_STAGING_DIR).exists()
+    assert not clear_stale_recovery_refresh(robot)
 
     def dropped(argv: tuple[str, ...], _call: int) -> Result:
         return Result(argv, 1, "", "ERROR: device disconnected")
@@ -1271,6 +1277,59 @@ def test_ctrl_c_inside_the_publish_renames_keeps_the_mixed_generation_untrusted(
     with pytest.raises(KeyboardInterrupt):
         recon(ctx, recovery_backup=True, force=True)
     assert (robot.recon_dir / RECOVERY_REFRESH_FILE).exists()
+
+
+def test_a_no_to_stock_firmware_outlives_a_failed_provenance_write(
+    make_ctx: CtxFactory, monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """The same bytes pulled again, now with a No to the stock question, and the record of that No
+    fails to save. The files match the older record, which says stock, so matching hashes alone must
+    not bring that Yes back."""
+    ctx = make_ctx(model="x40-ultra", responder=_sampling_responder(blob=b"\x00" * 1024), confirms=[True])
+    stage_dist(ctx)
+    recon(ctx, recovery_backup=True)
+    robot = ctx.need_robot()
+    before = _published_capture(robot)
+
+    def refuse(*_args: object, **_kwargs: object) -> None:
+        raise OSError("disk full")
+
+    monkeypatch.setattr(recon_module, "write_recovery_provenance", refuse)
+    recon(ctx, recovery_backup=True, force=True)
+    assert _published_capture(robot)[PROVENANCE_FILE] == before[PROVENANCE_FILE]
+    # Neither the marker's own words nor recon's record may be what alone holds the line.
+    assert not clear_stale_recovery_refresh(robot)
+    robot.state_set("recon", (robot.state_get("recon") or "").replace("backup=missing", "backup=obtained"))
+    assert not clear_stale_recovery_refresh(robot)
+    assert (robot.recon_dir / RECOVERY_REFRESH_FILE).exists()
+
+
+def test_recon_does_not_guess_that_a_marked_capture_was_obtained(make_ctx: CtxFactory) -> None:
+    """A config change clears recon's record, and with it a "missing" that kept the capture refused.
+    Recon without a pull must not write "obtained" over that because the files exist."""
+    ctx = make_ctx(model="x40-ultra", responder=_sampling_responder(blob=b"\x00" * 1024))
+    stage_dist(ctx)
+    recon(ctx, recovery_backup=True)
+    robot = ctx.need_robot()
+    begin_recovery_refresh(robot.recon_dir)
+    robot.state_clear("recon")
+    recon(ctx, recovery_backup=False)
+    assert "backup=missing" in (robot.state_get("recon") or "")
+    assert not clear_stale_recovery_refresh(robot)
+
+
+def test_a_kept_capture_is_cleared_after_recon_on_a_rooted_robot(make_ctx: CtxFactory) -> None:
+    """The dead end of #360: the marker of the old Ctrl-C, then a root, and recon pulls no more."""
+    ctx = make_ctx(model="x40-ultra", responder=_sampling_responder(blob=b"\x00" * 1024))
+    stage_dist(ctx)
+    recon(ctx, recovery_backup=True)
+    robot = ctx.need_robot()
+    begin_recovery_refresh(robot.recon_dir)
+    robot.state_set("rooted")
+    recon(ctx, recovery_backup=True, force=True)
+    assert (robot.recon_dir / RECOVERY_REFRESH_FILE).exists()
+    assert clear_stale_recovery_refresh(robot)
+    assert not (robot.recon_dir / RECOVERY_REFRESH_FILE).exists()
 
 
 def test_publish_fsyncs_every_artifact_before_renaming_and_the_dir_after(
@@ -1302,11 +1361,15 @@ def test_publish_fsyncs_every_artifact_before_renaming_and_the_dir_after(
     monkeypatch.setattr(recon_module.os, "fsync", lambda fd: events.append(("fsync", opened[fd])))
     monkeypatch.setattr(recon_module.os, "close", lambda _fd: None)
     monkeypatch.setattr(Path, "replace", lambda self, _dst: events.append(("rename", self)))
+    monkeypatch.setattr(
+        recon_module, "note_recovery_publishing", lambda path: events.append(("noted", path)))
 
     recon_module._publish_recovery_capture(staging, recon_dir)
 
     kinds = [kind for kind, _p in events]
     first_rename = kinds.index("rename")
+    # From the first rename on, the marker says that files may have been replaced.
+    assert events[first_rename - 1] == ("noted", recon_dir)
     last_rename = len(kinds) - 1 - kinds[::-1].index("rename")
     artifact_fsyncs = [i for i, (kind, p) in enumerate(events)
                        if kind == "fsync" and p != recon_dir]
