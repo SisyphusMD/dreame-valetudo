@@ -363,9 +363,9 @@ Generated nightly from the primary Forgejo; do not edit. `json/` holds the full 
 | 357 | issue | closed | [Recon: a Ctrl-C during the recovery pull leaves the refresh marker set, so root and restore refuse the older good capture](items/0357-recon-a-ctrl-c-during-the-recovery-pull-leaves-the-refresh-m.md) |
 | 358 | issue | closed | [Bench: usb-drop-recon expects the refresh marker that recon clears after a failed pull](items/0358-bench-usb-drop-recon-expects-the-refresh-marker-that-recon-c.md) |
 | 359 | pull | closed | [fix(recon): leave a failed pull's state after a Ctrl-C or USB drop mid-pull, and bench it](items/0359-fix-recon-leave-a-failed-pull-s-state-after-a-ctrl-c-or-usb-.md) |
-| 360 | issue | open | [A refresh marker left by the old Ctrl-C bug may keep an intact recovery capture refused](items/0360-a-refresh-marker-left-by-the-old-ctrl-c-bug-may-keep-an-inta.md) |
+| 360 | issue | closed | [A refresh marker left by the old Ctrl-C bug may keep an intact recovery capture refused](items/0360-a-refresh-marker-left-by-the-old-ctrl-c-bug-may-keep-an-inta.md) |
 | 361 | pull | closed | [chore(deps): update ubuntu-26.04-current:26.04 docker digest to 2431ef4](items/0361-chore-deps-update-ubuntu-26-04-current-26-04-docker-digest-t.md) |
-| 362 | pull | open | [chore(deps): update quay.io/pypa/manylinux_2_28 docker tag to v2026.12.26-1](items/0362-chore-deps-update-quay-io-pypa-manylinux-2-28-docker-tag-to-.md) |
+| 362 | pull | open | [chore(deps): update quay.io/pypa/manylinux_2_28 docker tag to v2026.12.31-1](items/0362-chore-deps-update-quay-io-pypa-manylinux-2-28-docker-tag-to-.md) |
 | 363 | pull | closed | [chore(deps): update ubuntu-26.04-current:26.04 docker digest to a8417de](items/0363-chore-deps-update-ubuntu-26-04-current-26-04-docker-digest-t.md) |
 | 364 | pull | closed | [chore(deps): update opensuse-leap-16-current:16.0 docker digest to d6beaaf](items/0364-chore-deps-update-opensuse-leap-16-current-16-0-docker-diges.md) |
 | 365 | pull | closed | [ci: queue PR check runs instead of cancelling them](items/0365-ci-queue-pr-check-runs-instead-of-cancelling-them.md) |
@@ -403,3 +403,6 @@ Generated nightly from the primary Forgejo; do not edit. `json/` holds the full 
 | 397 | pull | closed | [chore(deps): update opensuse-leap-16-current:16.0 docker digest to b948219](items/0397-chore-deps-update-opensuse-leap-16-current-16-0-docker-diges.md) |
 | 398 | issue | closed | [A failed macOS scope job lets a pull request merge without its macOS tests](items/0398-a-failed-macos-scope-job-lets-a-pull-request-merge-without-i.md) |
 | 399 | pull | closed | [ci(macos): run the required macOS jobs when the scope job fails (a skipped required check lets a merge through untested, #398)](items/0399-ci-macos-run-the-required-macos-jobs-when-the-scope-job-fail.md) |
+| 400 | pull | closed | [fix(recovery): unblock an intact recovery capture that an old Ctrl-C left marked (a rooted robot had no way to clear it, #360)](items/0400-fix-recovery-unblock-an-intact-recovery-capture-that-an-old-.md) |
+| 401 | issue | closed | [Homebrew smoke test: retry apt when Ubuntu's server is mid-update](items/0401-homebrew-smoke-test-retry-apt-when-ubuntu-s-server-is-mid-up.md) |
+| 402 | pull | closed | [fix(ci): retry the Homebrew smoke test's package install (Ubuntu's server was mid-update and failed the job, #401)](items/0402-fix-ci-retry-the-homebrew-smoke-test-s-package-install-ubunt.md) |
