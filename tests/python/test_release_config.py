@@ -1860,6 +1860,18 @@ def test_every_apt_base_sets_the_retry_policy() -> None:
     )
 
 
+def test_the_homebrew_smoke_retries_its_refresh_with_its_install() -> None:
+    """An index that does not match its files can also fail the install, and trying only that again
+    reads the same index, so each try here refreshes first."""
+    text = (_ROOT / "packaging" / "homebrew-smoke.Dockerfile").read_text(encoding="utf-8")
+    calls = [line for line in text.splitlines() if "apt-get" in line and not line.startswith("#")]
+    assert len(calls) == 1, calls
+    assert re.search(r"/retry \d+ sh -c 'apt-get update .*&& apt-get install ", calls[0]), calls
+    assert "COPY packaging/retry.sh /retry\n" in text
+    assert "RUN rm -f /etc/apt/sources.list.d/*.list " in text
+    assert "Acquire::Retries" in text and 'APT::Update::Error-Mode "any"' in text
+
+
 def test_the_install_matrix_is_reachable_for_every_release() -> None:
     """The Linux matrix is dispatched by publish.yml, and nothing else starts it.
 
