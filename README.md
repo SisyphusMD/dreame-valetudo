@@ -406,3 +406,4 @@ Generated nightly from the primary Forgejo; do not edit. `json/` holds the full 
 | 400 | pull | closed | [fix(recovery): unblock an intact recovery capture that an old Ctrl-C left marked (a rooted robot had no way to clear it, #360)](items/0400-fix-recovery-unblock-an-intact-recovery-capture-that-an-old-.md) |
 | 401 | issue | closed | [Homebrew smoke test: retry apt when Ubuntu's server is mid-update](items/0401-homebrew-smoke-test-retry-apt-when-ubuntu-s-server-is-mid-up.md) |
 | 402 | pull | closed | [fix(ci): retry the Homebrew smoke test's package install (Ubuntu's server was mid-update and failed the job, #401)](items/0402-fix-ci-retry-the-homebrew-smoke-test-s-package-install-ubunt.md) |
+| 403 | pull | open | [chore(deps): update quay.io/pypa/manylinux_2_28 docker tag to v2027](items/0403-chore-deps-update-quay-io-pypa-manylinux-2-28-docker-tag-to-.md) |
